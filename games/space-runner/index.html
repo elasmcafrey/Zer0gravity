@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Runner</title>
+<style>
+  body {
+    background: #050b1c;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+  canvas {
+    background: #101e3d;
+    border: 2px solid #269cff;
+    max-width: 95%;
+  }
+</style>
+</head>
+<body>
+<h1>SPACE RUNNER</h1>
+<p>Use the left and right arrow keys to dodge!</p>
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:280, y:340, size:25};
+let obstacle = {x:150, y:-30, size:30, speed:3};
+let score = 0;
+let ended = false;
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") player.x -= 20;
+  if (e.key === "ArrowRight") player.x += 20;
+  player.x = Math.max(0, Math.min(575, player.x));
+});
+
+function loop() {
+  if (ended) return;
+
+  ctx.clearRect(0, 0, 600, 400);
+
+  ctx.fillStyle = "#269cff";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  ctx.fillStyle = "#ff4b6e";
+  ctx.fillRect(obstacle.x, obstacle.y, obstacle.size, obstacle.size);
+
+  obstacle.y += obstacle.speed;
+
+  if (obstacle.y > 400) {
+    obstacle.y = -30;
+    obstacle.x = Math.random() * 570;
+    score++;
+  }
+
+  ctx.fillStyle = "white";
+  ctx.font = "16px Arial";
+  ctx.fillText("Score: " + score, 15, 25);
+
+  if (
+    player.x < obstacle.x + obstacle.size &&
+    player.x + player.size > obstacle.x &&
+    player.y < obstacle.y + obstacle.size &&
+    player.y + player.size > obstacle.y
+  ) {
+    ended = true;
+    ctx.fillText("GAME OVER — Refresh to retry", 180, 200);
+    return;
+  }
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
