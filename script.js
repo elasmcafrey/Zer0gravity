@@ -5,6 +5,7 @@ const games = [
   {name:"Basketball Stars",category:"sports",icon:"🏀",url:"https://www.crazygames.com/game/basketball-stars"},
   {name:"Drift Hunters",category:"sports",icon:"🏎️",url:"https://www.drifthunters.com/"},
   {name:"Slope",category:"arcade",icon:"🔵",url:"https://slopegame.online/"},
+  {name:"Space Runner",category:"arcade",icon:"🚀",url:"games/space-runner/index.html"},
   {name:"Pac-Man",category:"arcade",icon:"🟡",url:"https://www.google.com/search?q=play+pacman"},
   {name:"Crossy Road",category:"arcade",icon:"🐔",url:"https://www.crazygames.com/game/crossy-road"},
   {name:"2048",category:"puzzle",icon:"🔢",url:"https://play2048.co/"},
