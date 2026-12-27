@@ -48,6 +48,8 @@
   </aside>
 
   <main class="main-content">
+
+    <!-- HOME -->
     <section class="page active" id="page-home">
       <div class="hero">
         <div class="hero-content">
@@ -58,15 +60,18 @@
         </div>
         <div class="hero-orb"></div>
       </div>
+
       <div class="section-heading">
         <div><h2>Quick Access</h2><p>Jump right back in.</p></div>
       </div>
+
       <div class="quick-grid">
         <button class="quick-card" data-go="games"><span>🎮</span><b>Games</b><small>Explore the collection</small></button>
         <button class="quick-card" data-go="browser"><span>🌐</span><b>Browser</b><small>Explore the web</small></button>
         <button class="quick-card" data-go="music"><span>♫</span><b>Music</b><small>Play your own music</small></button>
         <button class="quick-card" data-go="settings"><span>⚙</span><b>Customize</b><small>Make it yours</small></button>
       </div>
+
       <div class="section-heading">
         <div><h2>Recently Played</h2><p>Your latest games.</p></div>
         <button class="text-btn" data-go="recent">VIEW ALL ↗</button>
@@ -74,6 +79,7 @@
       <div class="game-grid" id="home-recent"></div>
     </section>
 
+    <!-- GAMES -->
     <section class="page" id="page-games">
       <div class="page-heading">
         <div class="eyebrow">THE GAME ZONE</div>
@@ -95,6 +101,7 @@
       <div class="game-grid" id="games-grid"></div>
     </section>
 
+    <!-- BROWSER -->
     <section class="page" id="page-browser">
       <div class="page-heading">
         <div class="eyebrow">EXPLORE THE INTERNET</div>
@@ -112,13 +119,19 @@
         <button data-url="https://www.nationalgeographic.com">National Geographic</button>
       </div>
       <div class="browser-viewer">
-        <div class="viewer-top"><span class="viewer-dot"></span><span class="viewer-dot"></span><span class="viewer-dot"></span><span id="browser-label">Ready to explore</span></div>
+        <div class="viewer-top">
+          <span class="viewer-dot"></span>
+          <span class="viewer-dot"></span>
+          <span class="viewer-dot"></span>
+          <span id="browser-label">Ready to explore</span>
+        </div>
         <iframe id="browser-frame" title="Website viewer" src="about:blank"></iframe>
         <div class="viewer-fallback">Some websites block being displayed inside another website. If a page doesn't load, use the button below to open it separately.</div>
         <button class="secondary-btn" id="browser-open">OPEN SEPARATELY ↗</button>
       </div>
     </section>
 
+    <!-- FAVORITES -->
     <section class="page" id="page-favorites">
       <div class="page-heading">
         <div class="eyebrow">YOUR COLLECTION</div>
@@ -129,6 +142,7 @@
       <p class="empty-message" id="favorites-empty">No favorites yet. Tap the ☆ on a game to save it here.</p>
     </section>
 
+    <!-- RECENTLY PLAYED -->
     <section class="page" id="page-recent">
       <div class="page-heading">
         <div class="eyebrow">BACK IN THE GAME</div>
@@ -139,12 +153,15 @@
       <p class="empty-message" id="recent-empty">You haven't opened any games yet.</p>
     </section>
 
+    <!-- GAME PLAYER -->
     <section class="page" id="page-player">
       <div class="page-heading player-heading">
         <button class="text-btn" data-go="games">← BACK TO GAMES</button>
         <h1 id="player-title">Game</h1>
       </div>
-      <div class="game-viewer"><iframe id="game-frame" title="Game player" allowfullscreen></iframe></div>
+      <div class="game-viewer">
+        <iframe id="game-frame" title="Game player" allowfullscreen></iframe>
+      </div>
       <div class="player-actions">
         <button class="secondary-btn" id="game-open">OPEN GAME SEPARATELY ↗</button>
         <button class="secondary-btn" id="game-fullscreen">⛶ FULLSCREEN</button>
@@ -152,6 +169,7 @@
       <p class="viewer-fallback">If the game does not load, the website may block embedded play. Try opening it separately.</p>
     </section>
 
+    <!-- MUSIC -->
     <section class="page" id="page-music">
       <div class="page-heading">
         <div class="eyebrow">YOUR SOUNDTRACK</div>
@@ -168,6 +186,7 @@
       </div>
     </section>
 
+    <!-- WEATHER -->
     <section class="page" id="page-weather">
       <div class="page-heading">
         <div class="eyebrow">WHAT'S HAPPENING OUTSIDE?</div>
@@ -191,6 +210,7 @@
       </div>
     </section>
 
+    <!-- NEWS -->
     <section class="page" id="page-news">
       <div class="page-heading">
         <div class="eyebrow">STAY IN THE KNOW</div>
@@ -209,11 +229,8 @@
 
     <!-- ZER0CHAT -->
     <section class="page" id="page-chat">
-      <div class="page-heading chat-page-heading">
-        <div class="eyebrow">THE COMMUNITY</div>
-        <h1>ZER0CHAT</h1>
-        <p>Talk, share ideas, and build your community.</p>
-      </div>
+
+      <!-- The extra chat-page heading was removed here -->
 
       <div class="chat-auth" id="chat-auth">
         <div class="chat-auth-card">
@@ -239,17 +256,33 @@
             <div class="chat-panel-heading"><h3>CHANNELS</h3></div>
             <div id="chat-channel-list" class="chat-list"></div>
           </div>
+
           <div class="chat-rail-section">
-            <div class="chat-panel-heading"><h3>PRIVATE GROUPS</h3><button id="chat-create-group" title="Create a private group">+</button></div>
-            <div id="chat-private-list" class="chat-list"><p class="chat-muted">No private groups yet.</p></div>
+            <div class="chat-panel-heading">
+              <h3>PRIVATE GROUPS</h3>
+              <button id="chat-create-group" title="Create a private group">+</button>
+            </div>
+            <div id="chat-private-list" class="chat-list">
+              <p class="chat-muted">No private groups yet.</p>
+            </div>
           </div>
+
           <div class="chat-rail-section">
-            <div class="chat-panel-heading"><h3>DIRECT MESSAGES</h3><button id="chat-create-dm" title="Start a direct message">+</button></div>
-            <div id="chat-dm-list" class="chat-list"><p class="chat-muted">No DMs yet.</p></div>
+            <div class="chat-panel-heading">
+              <h3>DIRECT MESSAGES</h3>
+              <button id="chat-create-dm" title="Start a direct message">+</button>
+            </div>
+            <div id="chat-dm-list" class="chat-list">
+              <p class="chat-muted">No DMs yet.</p>
+            </div>
           </div>
+
           <div class="chat-account">
             <div class="chat-avatar" id="chat-my-avatar">?</div>
-            <div class="chat-account-info"><b id="chat-my-name">Member</b><small>ZER0CHAT MEMBER</small></div>
+            <div class="chat-account-info">
+              <b id="chat-my-name">Member</b>
+              <small>ZER0CHAT MEMBER</small>
+            </div>
             <button id="chat-logout" title="Sign out">↪</button>
           </div>
         </aside>
@@ -258,22 +291,33 @@
           <div class="chat-top">
             <div>
               <div class="chat-current-kicker" id="chat-current-type">PUBLIC CHANNEL</div>
-              <h2><span id="chat-current-symbol">#</span><span id="chat-current-name">general</span></h2>
+              <h2>
+                <span id="chat-current-symbol">#</span>
+                <span id="chat-current-name">general</span>
+              </h2>
               <p id="chat-current-description">Welcome to the community.</p>
             </div>
             <button id="chat-refresh" title="Refresh messages">↻</button>
           </div>
+
           <div class="chat-messages" id="chat-messages" aria-live="polite">
-            <div class="chat-empty-state"><div>✦</div><h3>Welcome to ZER0CHAT</h3><p>Choose a channel to start talking.</p></div>
+            <div class="chat-empty-state">
+              <div>✦</div>
+              <h3>Welcome to ZER0CHAT</h3>
+              <p>Choose a channel to start talking.</p>
+            </div>
           </div>
+
           <form class="chat-composer" id="chat-message-form">
             <input id="chat-message-input" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" disabled>
             <button id="chat-send" type="submit" disabled aria-label="Send message">➤</button>
           </form>
+
           <div class="chat-composer-note">Be respectful. Never share passwords or private information.</div>
         </div>
       </div>
 
+      <!-- CHAT MODAL -->
       <div class="chat-modal" id="chat-modal" hidden>
         <div class="chat-modal-card">
           <button class="chat-modal-close" id="chat-modal-close" aria-label="Close">×</button>
@@ -291,15 +335,18 @@
       </div>
     </section>
 
+    <!-- SETTINGS -->
     <section class="page" id="page-settings">
       <div class="page-heading">
         <div class="eyebrow">MAKE IT YOURS</div>
         <h1>Settings</h1>
         <p>Customize your ZER0GRAVITY experience.</p>
       </div>
+
       <div class="settings-grid">
         <div class="setting-card">
-          <h3>Accent Color</h3><p>Choose your interface color.</p>
+          <h3>Accent Color</h3>
+          <p>Choose your interface color.</p>
           <div class="color-options">
             <button class="color-dot" data-color="#36a8ff" style="--dot:#36a8ff" aria-label="Blue"></button>
             <button class="color-dot" data-color="#a855f7" style="--dot:#a855f7" aria-label="Purple"></button>
@@ -308,30 +355,55 @@
             <button class="color-dot" data-color="#ff9f43" style="--dot:#ff9f43" aria-label="Orange"></button>
           </div>
         </div>
+
         <div class="setting-card">
-          <h3>Background</h3><p>Choose your space atmosphere.</p>
+          <h3>Background</h3>
+          <p>Choose your space atmosphere.</p>
           <select id="background-select">
-            <option value="default">Deep Space</option><option value="midnight">Midnight Blue</option>
-            <option value="purple">Purple Nebula</option><option value="black">Black Hole</option>
+            <option value="default">Deep Space</option>
+            <option value="midnight">Midnight Blue</option>
+            <option value="purple">Purple Nebula</option>
+            <option value="black">Black Hole</option>
           </select>
         </div>
+
         <div class="setting-card">
-          <h3>Particle Amount</h3><p>Change how many particles appear.</p>
-          <input type="range" id="particle-count" min="10" max="150" value="65"><span id="particle-count-value">65</span>
+          <h3>Particle Amount</h3>
+          <p>Change how many particles appear.</p>
+          <input type="range" id="particle-count" min="10" max="150" value="65">
+          <span id="particle-count-value">65</span>
         </div>
+
         <div class="setting-card">
-          <h3>Particle Speed</h3><p>Adjust the movement speed.</p>
-          <input type="range" id="particle-speed" min="1" max="10" value="3"><span id="particle-speed-value">3</span>
+          <h3>Particle Speed</h3>
+          <p>Adjust the movement speed.</p>
+          <input type="range" id="particle-speed" min="1" max="10" value="3">
+          <span id="particle-speed-value">3</span>
         </div>
-        <div class="setting-card setting-row"><div><h3>Glow Effects</h3><p>Enable glowing accents.</p></div><input type="checkbox" id="glow-toggle" checked></div>
-        <div class="setting-card setting-row"><div><h3>Compact Cards</h3><p>Make game cards smaller.</p></div><input type="checkbox" id="compact-toggle"></div>
-        <div class="setting-card setting-row"><div><h3>Animations</h3><p>Enable interface animations.</p></div><input type="checkbox" id="animation-toggle" checked></div>
+
+        <div class="setting-card setting-row">
+          <div><h3>Glow Effects</h3><p>Enable glowing accents.</p></div>
+          <input type="checkbox" id="glow-toggle" checked>
+        </div>
+
+        <div class="setting-card setting-row">
+          <div><h3>Compact Cards</h3><p>Make game cards smaller.</p></div>
+          <input type="checkbox" id="compact-toggle">
+        </div>
+
+        <div class="setting-card setting-row">
+          <div><h3>Animations</h3><p>Enable interface animations.</p></div>
+          <input type="checkbox" id="animation-toggle" checked>
+        </div>
+
         <div class="setting-card">
-          <h3>Homepage Greeting</h3><p>Change the main welcome message.</p>
+          <h3>Homepage Greeting</h3>
+          <p>Change the main welcome message.</p>
           <input type="text" id="greeting-input" placeholder="Explore Beyond.">
           <button class="secondary-btn" id="greeting-save">SAVE GREETING</button>
         </div>
       </div>
+
       <button class="reset-btn" id="reset-settings">RESET SETTINGS</button>
     </section>
 
@@ -366,6 +438,7 @@
         </div>
         <button class="apps-close" id="apps-close" aria-label="Close All Apps">×</button>
       </div>
+
       <div class="apps-grid">
         <button class="app-launcher-item" data-launch-page="home"><span>⌂</span><b>Home</b></button>
         <button class="app-launcher-item" data-launch-page="games"><span>🎮</span><b>Games</b></button>
@@ -384,6 +457,7 @@
 </div>
 
 <div id="zg-toast"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 </body>
