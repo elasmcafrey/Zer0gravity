@@ -457,3 +457,6 @@ body:has(#page-games.active) {
 body.no-animations #page-home .hero h1.typing::after {
   animation: none;
 }
+#page-home {
+  background: url("space-background.png") center center / cover no-repeat;
+}
