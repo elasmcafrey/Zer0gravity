@@ -75,15 +75,15 @@ function showPage(name) {
     button.classList.toggle("active", button.dataset.page === name);
   });
 
+  document.querySelectorAll(".dock-app[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
+
   if (name === "favorites") renderFavorites();
   if (name === "recent") renderRecent();
 
   if (name === "chat" && chatState.user) {
     refreshChatLists();
-  }
-
-  if (window.innerWidth <= 800 && $("sidebar")) {
-    $("sidebar").classList.add("closed");
   }
 
   window.scrollTo({
@@ -92,7 +92,7 @@ function showPage(name) {
   });
 }
 
-document.querySelectorAll(".nav-btn").forEach(button => {
+document.querySelectorAll(".nav-btn, .dock-app[data-page]").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
   });
@@ -104,13 +104,52 @@ document.querySelectorAll("[data-go]").forEach(button => {
   });
 });
 
-$("menu-toggle").addEventListener("click", () => {
-  $("sidebar").classList.toggle("closed");
+// =====================================
+// ALL APPS LAUNCHER
+// =====================================
+const appsOverlay = $("apps-overlay");
+const allAppsButton = $("all-apps-btn");
+const appsCloseButton = $("apps-close");
+
+function openAppsLauncher() {
+  if (!appsOverlay) return;
+
+  appsOverlay.hidden = false;
+  document.body.classList.add("apps-open");
+  appsCloseButton?.focus();
+}
+
+function closeAppsLauncher() {
+  if (!appsOverlay) return;
+
+  appsOverlay.hidden = true;
+  document.body.classList.remove("apps-open");
+  allAppsButton?.focus();
+}
+
+allAppsButton?.addEventListener("click", openAppsLauncher);
+appsCloseButton?.addEventListener("click", closeAppsLauncher);
+
+appsOverlay?.addEventListener("click", event => {
+  if (event.target === appsOverlay) {
+    closeAppsLauncher();
+  }
 });
 
-if (window.innerWidth <= 800) {
-  $("sidebar").classList.add("closed");
-}
+document.querySelectorAll("[data-launch-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.launchPage;
+
+    showPage(page);
+    closeAppsLauncher();
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && appsOverlay && !appsOverlay.hidden) {
+    closeAppsLauncher();
+  }
+});
 
 // =====================================
 // GAME LIBRARY
@@ -801,6 +840,7 @@ async function ensureProfile(user, preferredUsername) {
 
   return data;
 }
+
 // =====================================
 // CREATE ACCOUNT
 // =====================================
@@ -845,16 +885,16 @@ async function chatSignUp() {
 
   try {
     // Check whether the username already exists.
-const { data: usernameTaken, error: checkError } =
-  await supabaseClient.rpc("username_is_taken", {
-    check_username: normalizedUsername
-  });
+    const { data: usernameTaken, error: checkError } =
+      await supabaseClient.rpc("username_is_taken", {
+        check_username: normalizedUsername
+      });
 
-if (checkError) throw checkError;
+    if (checkError) throw checkError;
 
-if (usernameTaken) {
-  throw new Error("That username is already taken. Choose another one.");
-}
+    if (usernameTaken) {
+      throw new Error("That username is already taken. Choose another one.");
+    }
 
     const authEmail =
       usernameToAuthEmail(normalizedUsername);
@@ -1156,11 +1196,11 @@ function renderChatList(elementId, conversations, kind) {
     container.innerHTML = `
       <p class="chat-muted">
         ${
-          kind === "group"
-            ? "No private groups yet."
-            : kind === "dm"
-              ? "No DMs yet."
-              : "No channels found."
+          kind === "channel"
+            ? "No channels found."
+            : kind === "group"
+              ? "No private groups yet."
+              : "No DMs yet."
         }
       </p>
     `;
