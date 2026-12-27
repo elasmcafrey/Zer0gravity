@@ -378,3 +378,22 @@ body.apps-open { overflow: hidden; }
   .dock-app[data-page="weather"],
   .dock-app[data-page="news"] { display: none; }
 }
+/* Disable website scrolling by default */
+html,
+body {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Allow scrolling only on the Games page */
+body:has(#page-games.active) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Keep the Games page scrollable */
+#page-games.active {
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  padding-bottom: 140px;
+}
