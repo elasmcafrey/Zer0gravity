@@ -402,37 +402,35 @@ body:has(#page-games.active) {
 ===================================== */
 
 #page-home {
-  background-color: #030407;
-
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,.85) 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(150,190,255,.6) 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.5px);
-
-  background-size:
-    97px 113px,
-    157px 139px,
-    211px 197px,
-    263px 229px;
-
-  background-position:
-    12px 20px,
-    65px 83px,
-    110px 35px,
-    25px 145px;
-}
-
-/* Remove the old blue hero background */
-#page-home .hero {
   background: transparent !important;
-  border: 1px solid rgba(255,255,255,.10);
-  box-shadow: none;
+  min-height: calc(100vh - 100px);
 }
 
-/* Remove the old blue planet */
+#page-home .hero {
+  min-height: calc(100vh - 100px);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 #page-home .hero-orb {
-  display: none !important;
+  display: block !important;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+#page-home .hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
 }
 
 /* Welcome typing cursor */
@@ -453,6 +451,9 @@ body:has(#page-games.active) {
   }
 }
 
+body.no-animations #page-home .hero h1.typing::after {
+  animation: none;
+}
 /* Respect the animations setting */
 body.no-animations #page-home .hero h1.typing::after {
   animation: none;
