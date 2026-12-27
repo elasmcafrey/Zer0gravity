@@ -1,5 +1,13 @@
 const $ = id => document.getElementById(id);
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://gfiwmixybteornxhorhz.supabase.co";
 
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sjNM6uMpg5jFXS9gNikn8Q_KvFgaFPX";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 const games = [
   { 
     name: "Space Runner",
