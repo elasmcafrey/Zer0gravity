@@ -458,5 +458,10 @@ body.no-animations #page-home .hero h1.typing::after {
   animation: none;
 }
 #page-home {
-  background: url("space-background.png") center center / cover no-repeat;
+  position: relative;
+  min-height: calc(100vh - 100px);
+  background-image: url("./space-background.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
 }
