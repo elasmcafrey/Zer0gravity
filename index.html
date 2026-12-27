@@ -215,7 +215,7 @@
         <p>Talk, share ideas, and build your community.</p>
       </div>
 
-     <div class="chat-auth" id="chat-auth">
+    <div class="chat-auth" id="chat-auth">
   <div class="chat-auth-card">
     <div class="chat-auth-icon">💬</div>
     <div class="eyebrow">WELCOME TO THE COMMUNITY</div>
@@ -223,17 +223,35 @@
     <p>Sign in or create an account to join the conversation.</p>
 
     <label for="chat-username">Username</label>
-    <input id="chat-username" type="text" maxlength="24"
-      placeholder="Choose a username" autocomplete="username">
+    <input
+      id="chat-username"
+      type="text"
+      maxlength="24"
+      placeholder="Choose a username"
+      autocomplete="username"
+    >
 
     <label for="chat-password">Password</label>
-    <input id="chat-password" type="password"
-      placeholder="At least 6 characters" autocomplete="current-password">
+    <input
+      id="chat-password"
+      type="password"
+      placeholder="At least 6 characters"
+      autocomplete="current-password"
+    >
 
     <div class="chat-auth-actions">
-      <button class="primary-btn" id="chat-signup" type="button">CREATE ACCOUNT</button>
-      <button class="secondary-btn" id="chat-login" type="button">SIGN IN</button>
+      <button class="primary-btn" id="chat-signup" type="button">
+        CREATE ACCOUNT
+      </button>
+
+      <button class="secondary-btn" id="chat-login" type="button">
+        SIGN IN
+      </button>
     </div>
+
+    <p class="chat-status" id="chat-auth-status" aria-live="polite"></p>
+  </div>
+</div>
 
     <p class="chat-status" id="chat-auth-status" aria-live="polite"></p>
   </div>
