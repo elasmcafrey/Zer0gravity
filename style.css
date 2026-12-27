@@ -583,3 +583,20 @@ body.no-animations #page-home .hero h1.typing::after {
     flex: 1;
   }
 }
+/* FINAL ZER0CHAT LAYOUT FIX */
+#page-chat .chat-page-heading {
+  display: none !important;
+}
+
+#page-chat .chat-layout {
+  height: calc(100vh - 225px);
+  max-height: calc(100vh - 225px);
+  min-height: 0;
+}
+
+@media (max-width: 560px) {
+  #page-chat .chat-layout {
+    height: calc(100vh - 190px);
+    max-height: calc(100vh - 190px);
+  }
+}
