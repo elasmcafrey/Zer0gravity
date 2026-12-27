@@ -454,15 +454,3 @@ body:has(#page-games.active) {
 body.no-animations #page-home .hero h1.typing::after {
   animation: none;
 }
-/* Respect the animations setting */
-body.no-animations #page-home .hero h1.typing::after {
-  animation: none;
-}
-#page-home {
-  position: relative;
-  min-height: calc(100vh - 100px);
-  background-image: url("./space-background3.png") !important;
-  background-position: center center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-}
