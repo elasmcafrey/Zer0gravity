@@ -1968,3 +1968,100 @@ body.no-glow * {
     transition-duration: .01ms !important;
   }
 }
+/* =====================================
+   ZER0GRAVITY V2 — TOP NAV ONLY
+===================================== */
+
+/* Remove the hamburger, sidebar, and bottom dock */
+.menu-btn,
+#sidebar,
+#app-dock {
+  display: none !important;
+}
+
+/* Give the main content the entire screen */
+#main-content {
+  margin-left: 0 !important;
+  padding-bottom: 40px;
+}
+
+/* Keep the top navigation centered and visible */
+.topbar {
+  gap: 20px;
+}
+
+.topbar-left {
+  flex-shrink: 0;
+}
+
+.top-nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.top-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.top-nav-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Keep the Apps button on the right */
+.top-right {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Mobile navigation */
+@media (max-width: 800px) {
+  .topbar {
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .top-nav {
+    display: flex !important;
+    gap: 0;
+    margin-left: 4px;
+  }
+
+  .top-nav-link {
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .online-indicator {
+    display: none;
+  }
+
+  #main-content {
+    margin-left: 0 !important;
+    padding: calc(var(--topbar-height) + 25px) 18px 35px;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand {
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .top-nav-link {
+    padding: 0 7px;
+    font-size: 9px;
+  }
+
+  #clock {
+    display: none;
+  }
+
+  #all-apps-btn {
+    padding: 8px 9px;
+  }
+}
