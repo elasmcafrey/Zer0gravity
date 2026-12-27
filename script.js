@@ -765,3 +765,5 @@ function startWebsite() {
   setTimeout(() => $("loading-screen").classList.add("hidden"), 1100);
   restoreChatSession();
 }
+
+startWebsite();
