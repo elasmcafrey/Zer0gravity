@@ -1,24 +1,12 @@
 const $ = id => document.getElementById(id);
 
 const games = [
-  {name:"Retro Bowl",category:"sports",icon:"🏈",url:"https://retrobowl.me/"},
-  {name:"Basketball Stars",category:"sports",icon:"🏀",url:"https://www.crazygames.com/game/basketball-stars"},
-  {name:"Drift Hunters",category:"sports",icon:"🏎️",url:"https://www.drifthunters.com/"},
-  {name:"Slope",category:"arcade",icon:"🔵",url:"https://slopegame.online/"},
-  {name:"Space Runner",category:"arcade",icon:"🚀",url:"games/space-runner/index.html"},
-  {name:"BuildNow GG",category:"arcade",icon:"🏗️",url:"https://buildnow.gg/"},
-  {name:"Pac-Man",category:"arcade",icon:"🟡",url:"https://www.google.com/search?q=play+pacman"},
-  {name:"Crossy Road",category:"arcade",icon:"🐔",url:"https://www.crazygames.com/game/crossy-road"},
-  {name:"2048",category:"puzzle",icon:"🔢",url:"https://play2048.co/"},
-  {name:"Mahjong",category:"puzzle",icon:"🀄",url:"https://www.mahjong.com/"},
-  {name:"Chess",category:"strategy",icon:"♟️",url:"https://www.chess.com/play"},
-  {name:"Checkers",category:"strategy",icon:"🔴",url:"https://www.crazygames.com/game/checkers"},
-  {name:"Little Alchemy 2",category:"creative",icon:"🧪",url:"https://littlealchemy2.com/"},
-  {name:"Minecraft Classic",category:"creative",icon:"🟩",url:"https://classic.minecraft.net/"},
-  {name:"Fireboy & Watergirl",category:"puzzle",icon:"🔥",url:"https://www.crazygames.com/game/fireboy-and-watergirl-forest-temple"},
-  {name:"Google Snake",category:"arcade",icon:"🐍",url:"https://www.google.com/search?q=google+snake+game"},
-  {name:"Run 3",category:"arcade",icon:"🚀",url:"https://www.coolmathgames.com/0-run-3"},
-  {name:"Tetris",category:"puzzle",icon:"🧩",url:"https://tetris.com/play-tetris"}
+  { 
+    name: "Space Runner",
+    category: "arcade",
+    icon: "🚀",
+    url: "games/space-runner/index.html"
+  }
 ];
 
 const STORAGE_KEY = "zer0gravity-settings-v2";
