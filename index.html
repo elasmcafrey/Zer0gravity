@@ -215,43 +215,23 @@
         <p>Talk, share ideas, and build your community.</p>
       </div>
 
-    <div class="chat-auth" id="chat-auth">
-  <div class="chat-auth-card">
-    <div class="chat-auth-icon">💬</div>
-    <div class="eyebrow">WELCOME TO THE COMMUNITY</div>
-    <h2>Enter ZER0CHAT</h2>
-    <p>Sign in or create an account to join the conversation.</p>
-
-    <label for="chat-username">Username</label>
-    <input
-      id="chat-username"
-      type="text"
-      maxlength="24"
-      placeholder="Choose a username"
-      autocomplete="username"
-    >
-
-    <label for="chat-password">Password</label>
-    <input
-      id="chat-password"
-      type="password"
-      placeholder="At least 6 characters"
-      autocomplete="current-password"
-    >
-
-    <div class="chat-auth-actions">
-      <button class="primary-btn" id="chat-signup" type="button">
-        CREATE ACCOUNT
-      </button>
-
-      <button class="secondary-btn" id="chat-login" type="button">
-        SIGN IN
-      </button>
-    </div>
-
-    <p class="chat-status" id="chat-auth-status" aria-live="polite"></p>
-  </div>
-</div>
+      <div class="chat-auth" id="chat-auth">
+        <div class="chat-auth-card">
+          <div class="chat-auth-icon">💬</div>
+          <div class="eyebrow">WELCOME TO THE COMMUNITY</div>
+          <h2>Enter ZER0CHAT</h2>
+          <p>Sign in or create an account to join the conversation.</p>
+          <label for="chat-username">Username</label>
+          <input id="chat-username" type="text" maxlength="24" placeholder="Enter your username" autocomplete="username">
+          <label for="chat-password">Password</label>
+          <input id="chat-password" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+          <div class="chat-auth-actions">
+            <button class="primary-btn" id="chat-signup" type="button">CREATE ACCOUNT</button>
+            <button class="secondary-btn" id="chat-login" type="button">SIGN IN</button>
+          </div>
+          <p class="chat-status" id="chat-auth-status" aria-live="polite"></p>
+        </div>
+      </div>
 
       <div class="chat-layout" id="chat-layout" hidden>
         <aside class="chat-rail">
@@ -357,6 +337,50 @@
 
     <footer>ZER0GRAVITY <span>·</span> EXPLORE BEYOND.</footer>
   </main>
+
+  <!-- macOS-style application Dock -->
+  <div class="dock-zone" id="dock-zone">
+    <nav class="app-dock" id="app-dock" aria-label="Main application dock">
+      <button class="dock-app active" data-page="home" title="Home" aria-label="Home"><span>⌂</span></button>
+      <button class="dock-app" data-page="games" title="Games" aria-label="Games"><span>🎮</span></button>
+      <button class="dock-app" data-page="browser" title="Browser" aria-label="Browser"><span>🌐</span></button>
+      <button class="dock-app" data-page="favorites" title="Favorites" aria-label="Favorites"><span>⭐</span></button>
+      <button class="dock-app" data-page="recent" title="Recently Played" aria-label="Recently Played"><span>🕘</span></button>
+      <button class="dock-app" data-page="music" title="Music Player" aria-label="Music Player"><span>♫</span></button>
+      <button class="dock-app" data-page="weather" title="Weather" aria-label="Weather"><span>🌤️</span></button>
+      <button class="dock-app" data-page="news" title="News" aria-label="News"><span>📰</span></button>
+      <button class="dock-app" data-page="chat" title="ZER0CHAT" aria-label="ZER0CHAT"><span>💬</span></button>
+      <button class="dock-app" data-page="settings" title="Settings" aria-label="Settings"><span>⚙️</span></button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button class="dock-app all-apps-button" id="all-apps-btn" title="All Apps" aria-label="All Apps"><span>▦</span></button>
+    </nav>
+  </div>
+
+  <!-- All Apps launcher -->
+  <div class="apps-overlay" id="apps-overlay" hidden>
+    <section class="apps-panel" role="dialog" aria-modal="true" aria-labelledby="apps-title">
+      <div class="apps-panel-header">
+        <div>
+          <div class="eyebrow">ZER0GRAVITY</div>
+          <h2 id="apps-title">All Apps</h2>
+        </div>
+        <button class="apps-close" id="apps-close" aria-label="Close All Apps">×</button>
+      </div>
+      <div class="apps-grid">
+        <button class="app-launcher-item" data-launch-page="home"><span>⌂</span><b>Home</b></button>
+        <button class="app-launcher-item" data-launch-page="games"><span>🎮</span><b>Games</b></button>
+        <button class="app-launcher-item" data-launch-page="browser"><span>🌐</span><b>Browser</b></button>
+        <button class="app-launcher-item" data-launch-page="favorites"><span>⭐</span><b>Favorites</b></button>
+        <button class="app-launcher-item" data-launch-page="recent"><span>🕘</span><b>Recently Played</b></button>
+        <button class="app-launcher-item" data-launch-page="player"><span>🕹️</span><b>Game Player</b></button>
+        <button class="app-launcher-item" data-launch-page="music"><span>♫</span><b>Music Player</b></button>
+        <button class="app-launcher-item" data-launch-page="weather"><span>🌤️</span><b>Weather</b></button>
+        <button class="app-launcher-item" data-launch-page="news"><span>📰</span><b>News</b></button>
+        <button class="app-launcher-item" data-launch-page="chat"><span>💬</span><b>ZER0CHAT</b></button>
+        <button class="app-launcher-item" data-launch-page="settings"><span>⚙️</span><b>Settings</b></button>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div id="zg-toast"></div>
