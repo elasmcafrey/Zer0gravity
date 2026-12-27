@@ -2065,3 +2065,7 @@ body.no-glow * {
     padding: 8px 9px;
   }
 }
+/* FIX: Keep ZER0CHAT modal hidden until opened */
+#chat-modal[hidden] {
+  display: none !important;
+}
