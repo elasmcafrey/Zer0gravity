@@ -33,14 +33,9 @@
     <!-- TOP NAVIGATION -->
     <header class="topbar v2-topbar">
       <div class="topbar-left">
-        <button class="menu-btn" id="menu-toggle" type="button"
-          aria-label="Toggle navigation" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-
         <button class="brand" data-go="home" type="button">
-  <span class="brand-name">ZER<span>0</span>GRAVITY</span>
-</button>
+          <span class="brand-name">ZER<span>0</span>GRAVITY</span>
+        </button>
       </div>
 
       <nav class="top-nav" aria-label="Main navigation">
@@ -59,43 +54,6 @@
       </div>
     </header>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-label">WORKSPACE</div>
-
-      <nav class="sidebar-nav" aria-label="Workspace">
-        <button class="nav-btn active" data-page="home" type="button"><span>⌂</span> Home</button>
-        <button class="nav-btn" data-page="games" type="button"><span>▣</span> Games</button>
-        <button class="nav-btn" data-page="movies" type="button"><span>▻</span> Movies</button>
-        <button class="nav-btn" data-page="browser" type="button"><span>◎</span> Browser</button>
-      </nav>
-
-      <div class="sidebar-label">YOUR LIBRARY</div>
-      <nav class="sidebar-nav" aria-label="Your library">
-        <button class="nav-btn" data-page="favorites" type="button"><span>☆</span> Favorites</button>
-        <button class="nav-btn" data-page="recent" type="button"><span>◷</span> Recently Played</button>
-        <button class="nav-btn" data-page="music" type="button"><span>♫</span> Music</button>
-      </nav>
-
-      <div class="sidebar-label">DISCOVER</div>
-      <nav class="sidebar-nav" aria-label="Discover">
-        <button class="nav-btn" data-page="weather" type="button"><span>☼</span> Weather</button>
-        <button class="nav-btn" data-page="news" type="button"><span>▤</span> News</button>
-        <button class="nav-btn" data-page="chat" type="button"><span>◉</span> ZER0CHAT</button>
-      </nav>
-
-      <div class="sidebar-spacer"></div>
-
-      <nav class="sidebar-nav">
-        <button class="nav-btn" data-page="settings" type="button"><span>⚙</span> Settings</button>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <div class="sidebar-status"><span></span> All systems operational</div>
-        <div class="sidebar-version">ZER0GRAVITY <span>V2.0</span></div>
-      </div>
-    </aside>
-
     <!-- MAIN CONTENT -->
     <main id="main-content">
 
@@ -105,10 +63,6 @@
           <div class="hero-content">
             <div class="eyebrow"><span></span> YOUR DIGITAL UNIVERSE</div>
             <h1 id="greeting">Explore Beyond.</h1>
-            <p>A universe of games, entertainment, discovery, and connection — all in one place.</p>
-            <button class="primary-btn" data-go="games" type="button">
-              Explore universe <span>↗</span>
-            </button>
           </div>
 
           <div class="hero-orb" aria-hidden="true">
@@ -118,19 +72,7 @@
             <div class="orb-glow"></div>
           </div>
 
-          <div class="hero-coordinate">34° 03' N &nbsp; 118° 15' W</div>
           <div class="hero-bottom-label">INTO THE UNKNOWN</div>
-        </div>
-
-        <div class="home-recent-section">
-          <div class="section-heading">
-            <div>
-              <div class="eyebrow">YOUR ACTIVITY</div>
-              <h2>Recently explored</h2>
-            </div>
-            <button class="text-btn" data-go="recent" type="button">View all ↗</button>
-          </div>
-          <div id="home-recent" class="games-grid"></div>
         </div>
       </section>
 
@@ -508,17 +450,6 @@
     </main>
   </div>
 
-  <!-- APP DOCK -->
-  <nav class="app-dock" id="app-dock" aria-label="Quick navigation">
-    <button class="dock-app active" data-page="home" type="button" aria-label="Home">⌂</button>
-    <button class="dock-app" data-page="games" type="button" aria-label="Games">▣</button>
-    <button class="dock-app" data-page="movies" type="button" aria-label="Movies">▻</button>
-    <button class="dock-app" data-page="music" type="button" aria-label="Music">♫</button>
-    <button class="dock-app" data-page="chat" type="button" aria-label="ZER0CHAT">◉</button>
-    <span class="dock-divider"></span>
-    <button class="dock-app" id="dock-all-apps-btn" type="button" aria-label="All apps">▦</button>
-  </nav>
-
   <!-- ALL APPS OVERLAY -->
   <div id="apps-overlay" class="apps-overlay" hidden>
     <div class="apps-panel">
@@ -528,17 +459,17 @@
       </div>
 
       <div class="apps-grid">
-        <button class="app-launcher-item" data-launch-page="home" type="button"><span>⌂</span><b>Home</b></button>
-        <button class="app-launcher-item" data-launch-page="games" type="button"><span>▣</span><b>Games</b></button>
-        <button class="app-launcher-item" data-launch-page="movies" type="button"><span>▻</span><b>Movies</b></button>
-        <button class="app-launcher-item" data-launch-page="music" type="button"><span>♫</span><b>Music</b></button>
-        <button class="app-launcher-item" data-launch-page="browser" type="button"><span>◎</span><b>Browser</b></button>
-        <button class="app-launcher-item" data-launch-page="favorites" type="button"><span>☆</span><b>Favorites</b></button>
-        <button class="app-launcher-item" data-launch-page="recent" type="button"><span>◷</span><b>Recent</b></button>
-        <button class="app-launcher-item" data-launch-page="weather" type="button"><span>☼</span><b>Weather</b></button>
-        <button class="app-launcher-item" data-launch-page="news" type="button"><span>▤</span><b>News</b></button>
-        <button class="app-launcher-item" data-launch-page="chat" type="button"><span>◉</span><b>ZER0CHAT</b></button>
-        <button class="app-launcher-item" data-launch-page="settings" type="button"><span>⚙</span><b>Settings</b></button>
+        <button class="app-launcher-item" data-launch-page="home" type="button"><span class="app-icon">⌂</span><b>Home</b></button>
+        <button class="app-launcher-item" data-launch-page="games" type="button"><span class="app-icon">▣</span><b>Games</b></button>
+        <button class="app-launcher-item" data-launch-page="movies" type="button"><span class="app-icon">▻</span><b>Movies</b></button>
+        <button class="app-launcher-item" data-launch-page="music" type="button"><span class="app-icon">♫</span><b>Music</b></button>
+        <button class="app-launcher-item" data-launch-page="browser" type="button"><span class="app-icon">◎</span><b>Browser</b></button>
+        <button class="app-launcher-item" data-launch-page="favorites" type="button"><span class="app-icon">☆</span><b>Favorites</b></button>
+        <button class="app-launcher-item" data-launch-page="recent" type="button"><span class="app-icon">◷</span><b>Recent</b></button>
+        <button class="app-launcher-item" data-launch-page="weather" type="button"><span class="app-icon">☼</span><b>Weather</b></button>
+        <button class="app-launcher-item" data-launch-page="news" type="button"><span class="app-icon">▤</span><b>News</b></button>
+        <button class="app-launcher-item" data-launch-page="chat" type="button"><span class="app-icon">◉</span><b>ZER0CHAT</b></button>
+        <button class="app-launcher-item" data-launch-page="settings" type="button"><span class="app-icon">⚙</span><b>Settings</b></button>
       </div>
     </div>
   </div>
