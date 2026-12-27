@@ -273,3 +273,495 @@ $("weather-form").addEventListener("submit", event => { event.preventDefault(); 
 
 /* CLOCK */
 function updateClock() { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+
+/* =====================================
+   ZER0CHAT
+   ===================================== */
+const chatState = {
+  user: null,
+  profile: null,
+  current: null,
+  messagesChannel: null,
+  authBusy: false,
+  modalKind: "group"
+};
+
+function setStatus(elementId, message, type = "") {
+  const el = $(elementId);
+  if (!el) return;
+  el.textContent = message;
+  el.className = "chat-status" + (type ? " " + type : "");
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+function chatInitial(value) {
+  const cleaned = String(value || "?").trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() : "?";
+}
+function setChatSignedIn(isSignedIn) {
+  $("chat-auth").hidden = isSignedIn;
+  $("chat-layout").hidden = !isSignedIn;
+}
+async function ensureProfile(user, preferredUsername) {
+  const metadataName = user.user_metadata?.username;
+  let username = String(preferredUsername || metadataName || user.email?.split("@")[0] || "member")
+    .trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+  if (username.length < 3) username = "member" + user.id.slice(0, 5);
+
+  const { data: existing, error: readError } = await supabaseClient
+    .from("profiles").select("id,username").eq("id", user.id).maybeSingle();
+
+  if (readError) throw readError;
+  if (existing) {
+    chatState.profile = existing;
+    $("chat-my-name").textContent = existing.username;
+    $("chat-my-avatar").textContent = chatInitial(existing.username);
+    return existing;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .upsert({ id: user.id, username }, { onConflict: "id" })
+    .select("id,username").single();
+
+  if (error) throw error;
+  chatState.profile = data;
+  $("chat-my-name").textContent = data.username;
+  $("chat-my-avatar").textContent = chatInitial(data.username);
+  return data;
+}
+async function chatSignUp() {
+  if (chatState.authBusy) return;
+  const username = $("chat-username").value.trim();
+  const email = $("chat-email").value.trim();
+  const password = $("chat-password").value;
+  if (username.length < 3 || !/^[a-zA-Z0-9_-]+$/.test(username)) {
+    setStatus("chat-auth-status", "Username must be 3–24 characters and use letters, numbers, _ or -.", "error");
+    return;
+  }
+  if (!email || password.length < 6) {
+    setStatus("chat-auth-status", "Enter a valid email and a password with at least 6 characters.", "error");
+    return;
+  }
+  chatState.authBusy = true;
+  $("chat-signup").disabled = true;
+  setStatus("chat-auth-status", "Creating your account...");
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email, password, options: { data: { username } }
+    });
+    if (error) throw error;
+    if (data.user && data.session) {
+      chatState.user = data.user;
+      await ensureProfile(data.user, username);
+      setChatSignedIn(true);
+      await initializeChat();
+      setStatus("chat-auth-status", "");
+      notify("Welcome to ZER0CHAT!");
+    } else {
+      setStatus("chat-auth-status", "Account created. Check your email to confirm it, then sign in.", "success");
+    }
+  } catch (error) {
+    setStatus("chat-auth-status", error.message || "Could not create account.", "error");
+  } finally {
+    chatState.authBusy = false;
+    $("chat-signup").disabled = false;
+  }
+}
+async function chatSignIn() {
+  if (chatState.authBusy) return;
+  const email = $("chat-email").value.trim();
+  const password = $("chat-password").value;
+  if (!email || !password) {
+    setStatus("chat-auth-status", "Enter your email and password.", "error");
+    return;
+  }
+  chatState.authBusy = true;
+  $("chat-login").disabled = true;
+  setStatus("chat-auth-status", "Signing in...");
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    chatState.user = data.user;
+    await ensureProfile(data.user);
+    setChatSignedIn(true);
+    await initializeChat();
+    setStatus("chat-auth-status", "");
+    notify("Signed in!");
+  } catch (error) {
+    setStatus("chat-auth-status", error.message || "Could not sign in.", "error");
+  } finally {
+    chatState.authBusy = false;
+    $("chat-login").disabled = false;
+  }
+}
+async function chatSignOut() {
+  await removeMessageSubscription();
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) { notify(error.message); return; }
+  chatState.user = null;
+  chatState.profile = null;
+  chatState.current = null;
+  setChatSignedIn(false);
+  $("chat-messages").innerHTML = `<div class="chat-empty-state"><div>✦</div><h3>Signed out</h3><p>Sign in again to return to the community.</p></div>`;
+  notify("Signed out.");
+}
+$("chat-signup").addEventListener("click", chatSignUp);
+$("chat-login").addEventListener("click", chatSignIn);
+$("chat-logout").addEventListener("click", chatSignOut);
+$("chat-password").addEventListener("keydown", event => {
+  if (event.key === "Enter") chatSignIn();
+});
+
+async function initializeChat() {
+  setChatSignedIn(true);
+  await refreshChatLists();
+  const { data: channels, error } = await supabaseClient
+    .from("conversations").select("id,name,kind,created_by,created_at")
+    .eq("kind", "channel").order("created_at", { ascending: true });
+  if (error) {
+    showChatError("Could not load channels: " + error.message);
+    return;
+  }
+  if (channels && channels.length) {
+    renderChatList("chat-channel-list", channels, "channel");
+    if (!chatState.current || chatState.current.kind !== "channel") {
+      await selectConversation(channels[0]);
+    }
+  } else {
+    $("chat-channel-list").innerHTML = `<p class="chat-muted">No public channels found. Check that the general channel exists in Supabase.</p>`;
+  }
+}
+async function refreshChatLists() {
+  if (!chatState.user) return;
+  const { data: memberships, error: memberError } = await supabaseClient
+    .from("conversation_members")
+    .select("conversation_id,user_id,role")
+    .eq("user_id", chatState.user.id);
+  if (memberError) {
+    console.warn("Could not load memberships:", memberError.message);
+    return;
+  }
+  const ids = (memberships || []).map(row => row.conversation_id);
+  if (!ids.length) {
+    $("chat-private-list").innerHTML = `<p class="chat-muted">No private groups yet.</p>`;
+    $("chat-dm-list").innerHTML = `<p class="chat-muted">No DMs yet.</p>`;
+    return;
+  }
+  const { data: conversations, error } = await supabaseClient
+    .from("conversations").select("id,name,kind,created_by,created_at")
+    .in("id", ids).order("created_at", { ascending: true });
+  if (error) {
+    console.warn("Could not load conversations:", error.message);
+    return;
+  }
+  const groups = (conversations || []).filter(item => item.kind === "group");
+  const dms = (conversations || []).filter(item => item.kind === "dm");
+  renderChatList("chat-private-list", groups, "group");
+  renderChatList("chat-dm-list", dms, "dm");
+}
+function renderChatList(elementId, conversations, kind) {
+  const container = $(elementId);
+  if (!container) return;
+  if (!conversations.length) {
+    container.innerHTML = `<p class="chat-muted">${kind === "group" ? "No private groups yet." : kind === "dm" ? "No DMs yet." : "No channels found."}</p>`;
+    return;
+  }
+  container.innerHTML = conversations.map(item => {
+    const active = chatState.current?.id === item.id ? " active" : "";
+    const symbol = kind === "channel" ? "#" : kind === "group" ? "◆" : "@";
+    return `<button class="chat-list-item${active}" data-conversation-id="${escapeHTML(item.id)}"><span class="chat-list-symbol">${symbol}</span>${escapeHTML(item.name || (kind === "dm" ? "Direct message" : "Untitled"))}</button>`;
+  }).join("");
+  container.querySelectorAll("[data-conversation-id]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const conversation = conversations.find(item => item.id === button.dataset.conversationId);
+      if (conversation) await selectConversation(conversation);
+    });
+  });
+}
+async function selectConversation(conversation) {
+  chatState.current = conversation;
+  const isChannel = conversation.kind === "channel";
+  const isGroup = conversation.kind === "group";
+  $("chat-current-type").textContent = isChannel ? "PUBLIC CHANNEL" : isGroup ? "PRIVATE GROUP" : "DIRECT MESSAGE";
+  $("chat-current-symbol").textContent = isChannel ? "#" : isGroup ? "◆" : "@";
+  $("chat-current-name").textContent = conversation.name || "Conversation";
+  $("chat-current-description").textContent = isChannel ? "A public space for the community." : isGroup ? "Private space — visible only to group members." : "A private direct conversation.";
+  $("chat-message-input").placeholder = "Message " + (isChannel ? "#" : "") + (conversation.name || "conversation") + "...";
+  $("chat-message-input").disabled = false;
+  $("chat-send").disabled = false;
+  await loadMessages();
+  await subscribeToMessages();
+  refreshChatLists();
+}
+async function loadMessages() {
+  if (!chatState.current) return;
+  $("chat-messages").innerHTML = `<div class="chat-empty-state"><div>…</div><h3>Loading messages</h3><p>Connecting to the conversation.</p></div>`;
+  const { data, error } = await supabaseClient
+    .from("messages")
+    .select("id,conversation_id,sender_id,content,created_at")
+    .eq("conversation_id", chatState.current.id)
+    .order("created_at", { ascending: true })
+    .limit(150);
+  if (error) {
+    showChatError("Could not load messages: " + error.message);
+    return;
+  }
+  const senderIds = [...new Set((data || []).map(message => message.sender_id))];
+  let profiles = [];
+  if (senderIds.length) {
+    const result = await supabaseClient.from("profiles").select("id,username").in("id", senderIds);
+    if (!result.error) profiles = result.data || [];
+  }
+  const names = new Map(profiles.map(profile => [profile.id, profile.username]));
+  renderMessages(data || [], names);
+}function renderMessages(messages, names = new Map()) {
+  const container = $("chat-messages");
+  if (!messages.length) {
+    container.innerHTML = `<div class="chat-empty-state"><div>✦</div><h3>This is the beginning</h3><p>Send the first message in this conversation.</p></div>`;
+    return;
+  }
+  container.innerHTML = messages.map(message => {
+    const username = names.get(message.sender_id) || (message.sender_id === chatState.user?.id ? chatState.profile?.username : "Member") || "Member";
+    const date = message.created_at ? new Date(message.created_at) : new Date();
+    const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return `<article class="chat-message"><div class="chat-message-avatar">${escapeHTML(chatInitial(username))}</div><div class="chat-message-body"><div class="chat-message-meta"><b>${escapeHTML(username)}</b><time>${escapeHTML(time)}</time></div><p class="chat-message-text">${escapeHTML(message.content)}</p></div></article>`;
+  }).join("");
+  container.scrollTop = container.scrollHeight;
+}
+function showChatError(message) {
+  $("chat-messages").innerHTML = `<div class="chat-message-error">${escapeHTML(message)}</div>`;
+}
+async function removeMessageSubscription() {
+  if (chatState.messagesChannel) {
+    await supabaseClient.removeChannel(chatState.messagesChannel);
+    chatState.messagesChannel = null;
+  }
+}
+async function subscribeToMessages() {
+  await removeMessageSubscription();
+  if (!chatState.current) return;
+  const conversationId = chatState.current.id;
+  chatState.messagesChannel = supabaseClient
+    .channel("messages-" + conversationId)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "messages",
+      filter: "conversation_id=eq." + conversationId
+    }, async payload => {
+      if (payload.eventType === "INSERT") {
+        const message = payload.new;
+        const { data: profile } = await supabaseClient.from("profiles")
+          .select("id,username").eq("id", message.sender_id).maybeSingle();
+        const currentItems = [...$("chat-messages").querySelectorAll(".chat-message")];
+        const alreadyShown = currentItems.some(item => item.dataset.messageId === message.id);
+        if (!alreadyShown) {
+          appendSingleMessage(message, profile?.username || "Member");
+        }
+      } else {
+        await loadMessages();
+      }
+    }).subscribe();
+}
+function appendSingleMessage(message, username) {
+  const container = $("chat-messages");
+  const empty = container.querySelector(".chat-empty-state");
+  if (empty) empty.remove();
+  const article = document.createElement("article");
+  article.className = "chat-message";
+  article.dataset.messageId = message.id;
+  const avatar = document.createElement("div");
+  avatar.className = "chat-message-avatar";
+  avatar.textContent = chatInitial(username);
+  const body = document.createElement("div");
+  body.className = "chat-message-body";
+  const meta = document.createElement("div");
+  meta.className = "chat-message-meta";
+  const author = document.createElement("b");
+  author.textContent = username;
+  const time = document.createElement("time");
+  time.textContent = new Date(message.created_at || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const text = document.createElement("p");
+  text.className = "chat-message-text";
+  text.textContent = message.content;
+  meta.append(author, time);
+  body.append(meta, text);
+  article.append(avatar, body);
+  container.append(article);
+  container.scrollTop = container.scrollHeight;
+}
+async function sendChatMessage(event) {
+  event.preventDefault();
+  if (!chatState.user || !chatState.current) return;
+  const input = $("chat-message-input");
+  const content = input.value.trim();
+  if (!content) return;
+  if (content.length > 2000) { notify("Messages must be 2,000 characters or less."); return; }
+  input.value = "";
+  $("chat-send").disabled = true;
+  const { error } = await supabaseClient.from("messages").insert({
+    conversation_id: chatState.current.id,
+    sender_id: chatState.user.id,
+    content
+  });
+  $("chat-send").disabled = false;
+  if (error) {
+    input.value = content;
+    notify("Message could not send: " + error.message);
+  }
+}
+$("chat-message-form").addEventListener("submit", sendChatMessage);
+$("chat-refresh").addEventListener("click", loadMessages);
+
+/* CREATE PRIVATE GROUP OR DM */
+function openChatModal(kind) {
+  chatState.modalKind = kind;
+  const isDM = kind === "dm";
+  $("chat-modal-kicker").textContent = isDM ? "DIRECT MESSAGE" : "PRIVATE COMMUNITY";
+  $("chat-modal-title").textContent = isDM ? "Start a direct message" : "Create a private group";
+  $("chat-modal-description").textContent = isDM ? "Enter the exact username of the person you want to message." : "Create a private space and optionally invite someone by username.";
+  $("chat-name-label").textContent = isDM ? "Their username" : "Group name";
+  $("chat-new-name").placeholder = isDM ? "Username" : "e.g. Project Crew";
+  $("chat-new-name").value = "";
+  $("chat-invite-username").value = "";
+  $("chat-invite-label").style.display = isDM ? "none" : "block";
+  $("chat-invite-username").style.display = isDM ? "none" : "block";
+  $("chat-modal-help").textContent = isDM ? "The other person must already have a ZER0CHAT account." : "Only members can see a private group.";
+  $("chat-modal-create").textContent = isDM ? "START DM" : "CREATE GROUP";
+  setStatus("chat-modal-status", "");
+  $("chat-modal").hidden = false;
+  $("chat-new-name").focus();
+}
+function closeChatModal() { $("chat-modal").hidden = true; }
+$("chat-create-group").addEventListener("click", () => openChatModal("group"));
+$("chat-create-dm").addEventListener("click", () => openChatModal("dm"));
+$("chat-modal-close").addEventListener("click", closeChatModal);
+$("chat-modal").addEventListener("click", event => { if (event.target === $("chat-modal")) closeChatModal(); });
+
+async function createPrivateConversation() {
+  const kind = chatState.modalKind;
+  const nameValue = $("chat-new-name").value.trim();
+  const inviteName = $("chat-invite-username").value.trim();
+  if (!nameValue) {
+    setStatus("chat-modal-status", kind === "dm" ? "Enter a username." : "Enter a group name.", "error");
+    return;
+  }
+  const createButton = $("chat-modal-create");
+  createButton.disabled = true;
+  setStatus("chat-modal-status", "Setting things up...");
+  try {
+    if (kind === "dm") {
+      const { data: target, error: targetError } = await supabaseClient
+        .from("profiles").select("id,username").ilike("username", nameValue).maybeSingle();
+      if (targetError) throw targetError;
+      if (!target) throw new Error("No account found with that username.");
+      if (target.id === chatState.user.id) throw new Error("You can't start a DM with yourself.");
+      const { data: existingMemberships, error: membershipsError } = await supabaseClient
+        .from("conversation_members").select("conversation_id").eq("user_id", chatState.user.id);
+      if (membershipsError) throw membershipsError;
+      const ids = (existingMemberships || []).map(row => row.conversation_id);
+      if (ids.length) {
+        const { data: existingDMs, error: dmError } = await supabaseClient
+          .from("conversations").select("id,name,kind,created_by,created_at").in("id", ids).eq("kind", "dm");
+        if (dmError) throw dmError;
+        for (const dm of existingDMs || []) {
+          const { data: members } = await supabaseClient.from("conversation_members")
+            .select("user_id").eq("conversation_id", dm.id);
+          const memberIds = (members || []).map(row => row.user_id);
+          if (memberIds.includes(target.id) && memberIds.includes(chatState.user.id)) {
+            closeChatModal();
+            await selectConversation(dm);
+            return;
+          }
+        }
+      }
+      const dmName = [chatState.profile.username, target.username].sort((a,b) => a.localeCompare(b)).join(" & ").slice(0, 40);
+      const { data: conversation, error: createError } = await supabaseClient
+        .from("conversations").insert({ name: dmName, kind: "dm", created_by: chatState.user.id })
+        .select("id,name,kind,created_by,created_at").single();
+      if (createError) throw createError;
+      const { error: inviteError } = await supabaseClient.from("conversation_members").insert([
+        { conversation_id: conversation.id, user_id: chatState.user.id, role: "member" },
+        { conversation_id: conversation.id, user_id: target.id, role: "member" }
+      ]);
+      if (inviteError) throw inviteError;
+      closeChatModal();
+      await refreshChatLists();
+      await selectConversation(conversation);
+      notify("Direct message created!");
+      return;
+    }
+
+    const { data: conversation, error: createError } = await supabaseClient
+      .from("conversations").insert({ name: nameValue, kind: "group", created_by: chatState.user.id })
+      .select("id,name,kind,created_by,created_at").single();
+    if (createError) throw createError;
+
+    // The database creator trigger should add the owner. If it does not, try adding the owner explicitly.
+    const { data: ownerMembership } = await supabaseClient.from("conversation_members")
+      .select("conversation_id").eq("conversation_id", conversation.id).eq("user_id", chatState.user.id).maybeSingle();
+    if (!ownerMembership) {
+      const { error: ownerError } = await supabaseClient.from("conversation_members")
+        .insert({ conversation_id: conversation.id, user_id: chatState.user.id, role: "member" });
+      if (ownerError) throw ownerError;
+    }
+
+    if (inviteName) {
+      const { data: invited, error: profileError } = await supabaseClient
+        .from("profiles").select("id,username").ilike("username", inviteName).maybeSingle();
+      if (profileError) throw profileError;
+      if (!invited) throw new Error("Group created, but that username wasn't found. You can invite them later.");
+      if (invited.id === chatState.user.id) throw new Error("Group created. You're already a member.");
+      const { error: inviteError } = await supabaseClient.from("conversation_members")
+        .insert({ conversation_id: conversation.id, user_id: invited.id, role: "member" });
+      if (inviteError) throw new Error("Group created, but the invite failed: " + inviteError.message);
+    }
+    closeChatModal();
+    await refreshChatLists();
+    await selectConversation(conversation);
+    notify("Private group created!");
+  } catch (error) {
+    setStatus("chat-modal-status", error.message || "Could not create conversation.", "error");
+  } finally {
+    createButton.disabled = false;
+  }
+}
+$("chat-modal-create").addEventListener("click", createPrivateConversation);
+
+async function restoreChatSession() {
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session?.user) return;
+    chatState.user = session.user;
+    await ensureProfile(session.user);
+    setChatSignedIn(true);
+    await initializeChat();
+  } catch (error) {
+    console.warn("Could not restore ZER0CHAT session:", error.message);
+  }
+}
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    chatState.user = null;
+    chatState.profile = null;
+    setChatSignedIn(false);
+  }
+});
+
+/* STARTUP */
+function startWebsite() {
+  applySettings();
+  resizeCanvas();
+  renderGames();
+  renderFavorites();
+  renderRecent();
+  renderHomeRecent();
+  updateClock();
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  animateParticles();
+  setInterval(updateClock, 1000);
+  setTimeout(() => $("loading-screen").classList.add("hidden"), 1100);
+  restoreChatSession();
+}
