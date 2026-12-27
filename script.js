@@ -843,20 +843,16 @@ async function chatSignUp() {
 
   try {
     // Check whether the username already exists.
-    const { data: existing, error: checkError } =
-      await supabaseClient
-        .from("profiles")
-        .select("id")
-        .ilike("username", normalizedUsername)
-        .maybeSingle();
+const { data: usernameTaken, error: checkError } =
+  await supabaseClient.rpc("username_is_taken", {
+    check_username: normalizedUsername
+  });
 
-    if (checkError) throw checkError;
+if (checkError) throw checkError;
 
-    if (existing) {
-      throw new Error(
-        "That username is already taken. Choose another one."
-      );
-    }
+if (usernameTaken) {
+  throw new Error("That username is already taken. Choose another one.");
+}
 
     const authEmail =
       usernameToAuthEmail(normalizedUsername);
