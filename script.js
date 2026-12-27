@@ -1951,9 +1951,44 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 // =====================================
+// WELCOME TYPING ANIMATION
+// =====================================
+function typeWelcomeMessage() {
+  const heading = $("greeting");
+  if (!heading) return;
+
+  const message = "WELCOME TO ZER0GRAVITY";
+
+  heading.textContent = "";
+  heading.classList.add("typing");
+
+  let index = 0;
+
+  function typeNext() {
+    if (index < message.length) {
+      heading.textContent += message.charAt(index);
+      index++;
+
+      if (settings.animations) {
+        setTimeout(typeNext, 28);
+      } else {
+        typeNext();
+      }
+    } else {
+      heading.classList.remove("typing");
+    }
+  }
+
+  typeNext();
+}
+
+// =====================================
 // STARTUP
 // =====================================
 function startWebsite() {
+  // Always start on Home
+  showPage("home");
+
   applySettings();
 
   resizeCanvas();
@@ -1973,8 +2008,14 @@ function startWebsite() {
 
   setInterval(updateClock, 1000);
 
+  // Hide loading screen, then type the welcome message
   setTimeout(() => {
     $("loading-screen").classList.add("hidden");
+
+    setTimeout(() => {
+      typeWelcomeMessage();
+    }, 550);
+
   }, 1100);
 
   restoreChatSession();
