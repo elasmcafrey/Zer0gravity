@@ -3,91 +3,184 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#070d19">
+  <meta name="description" content="ZER0GRAVITY — Your space. Your games. Your universe.">
+
   <title>ZER0GRAVITY</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<div id="loading-screen">
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" role="status" aria-live="polite">
   <div class="loading-logo">ZER<span>0</span>GRAVITY</div>
   <p>ENTERING THE UNIVERSE...</p>
-  <div class="loading-bar"><span></span></div>
+  <div class="loading-bar" aria-hidden="true">
+    <span></span>
+  </div>
 </div>
 
-<canvas id="particles"></canvas>
+<!-- BACKGROUND PARTICLES -->
+<canvas id="particles" aria-hidden="true"></canvas>
 
 <div class="app">
+
+  <!-- TOP BAR -->
   <header class="topbar">
-    <button class="menu-btn" id="menu-toggle">☰</button>
-    <div class="logo">ZER<span>0</span>GRAVITY</div>
+
+    <button
+      class="menu-btn"
+      id="menu-toggle"
+      type="button"
+      aria-label="Toggle navigation menu"
+      aria-controls="sidebar"
+      aria-expanded="false"
+    >☰</button>
+
+    <div class="logo" aria-label="ZER0GRAVITY">
+      ZER<span>0</span>GRAVITY
+    </div>
+
     <div class="top-right">
-      <span id="clock">--:--</span>
-      <span class="online-dot"></span>
+      <span id="clock" aria-label="Current time">--:--</span>
+      <span class="online-dot" aria-hidden="true"></span>
       <span>ONLINE</span>
     </div>
+
   </header>
 
+  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
+
     <div class="side-heading">MENU</div>
-    <button class="nav-btn active" data-page="home">⌂ <span>Home</span></button>
-    <button class="nav-btn" data-page="games">🎮 <span>Games</span></button>
-    <button class="nav-btn" data-page="browser">🌐 <span>Browser</span></button>
-    <button class="nav-btn" data-page="favorites">☆ <span>Favorites</span></button>
-    <button class="nav-btn" data-page="recent">◷ <span>Recently Played</span></button>
-    <button class="nav-btn" data-page="music">♫ <span>Music Player</span></button>
-    <button class="nav-btn" data-page="weather">☁ <span>Weather</span></button>
-    <button class="nav-btn" data-page="news">▤ <span>News</span></button>
+
+    <button class="nav-btn active" type="button" data-page="home">
+      ⌂ <span>Home</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="games">
+      🎮 <span>Games</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="browser">
+      🌐 <span>Browser</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="favorites">
+      ☆ <span>Favorites</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="recent">
+      ◷ <span>Recently Played</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="music">
+      ♫ <span>Music Player</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="weather">
+      ☁ <span>Weather</span>
+    </button>
+
+    <button class="nav-btn" type="button" data-page="news">
+      ▤ <span>News</span>
+    </button>
+
     <div class="side-heading">COMMUNITY</div>
-    <button class="nav-btn" data-page="chat">💬 <span>ZER0CHAT</span></button>
+
+    <button class="nav-btn" type="button" data-page="chat">
+      💬 <span>ZER0CHAT</span>
+    </button>
+
     <div class="side-heading personalize">PERSONALIZE</div>
-    <button class="nav-btn" data-page="settings">⚙ <span>Settings</span></button>
+
+    <button class="nav-btn" type="button" data-page="settings">
+      ⚙ <span>Settings</span>
+    </button>
 
     <div class="sidebar-bottom">
       <div class="sidebar-version">ZER0GRAVITY v2.0</div>
-      <div class="sidebar-status"><span class="online-dot"></span> All systems operational</div>
+      <div class="sidebar-status">
+        <span class="online-dot" aria-hidden="true"></span>
+        All systems operational
+      </div>
     </div>
+
   </aside>
 
-  <main class="main-content">
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content" tabindex="-1">
 
     <!-- HOME -->
-    <section class="page active" id="page-home">
+    <section
+      class="page active"
+      id="page-home"
+      aria-label="Home"
+    >
+
       <div class="hero">
+
         <div class="hero-content">
+
           <div class="eyebrow">WELCOME TO YOUR UNIVERSE</div>
+
           <h1 id="greeting">Explore Beyond.</h1>
+
           <p>Your space. Your games. Your universe.</p>
-          <button class="primary-btn" data-go="games">EXPLORE GAMES ↗</button>
+
+          <button
+            class="primary-btn"
+            type="button"
+            data-go="games"
+          >
+            EXPLORE GAMES ↗
+          </button>
+
         </div>
-        <div class="hero-orb"></div>
+
+        <div class="hero-orb" aria-hidden="true"></div>
+
       </div>
 
-      <div class="section-heading">
-        <div><h2>Quick Access</h2><p>Jump right back in.</p></div>
-      </div>
+      <!-- Kept for compatibility with the existing JavaScript.
+           Hidden because the homepage is intentionally minimal. -->
+      <div id="home-recent" hidden aria-hidden="true"></div>
 
-      <div class="quick-grid">
-        <button class="quick-card" data-go="games"><span>🎮</span><b>Games</b><small>Explore the collection</small></button>
-        <button class="quick-card" data-go="browser"><span>🌐</span><b>Browser</b><small>Explore the web</small></button>
-        <button class="quick-card" data-go="music"><span>♫</span><b>Music</b><small>Play your own music</small></button>
-        <button class="quick-card" data-go="settings"><span>⚙</span><b>Customize</b><small>Make it yours</small></button>
-      </div>
-
-      <div class="section-heading">
-        <div><h2>Recently Played</h2><p>Your latest games.</p></div>
-        <button class="text-btn" data-go="recent">VIEW ALL ↗</button>
-      </div>
-      <div class="game-grid" id="home-recent"></div>
     </section>
 
     <!-- GAMES -->
-    <section class="page" id="page-games">
+    <section class="page" id="page-games" aria-label="Games">
+
       <div class="page-heading">
         <div class="eyebrow">THE GAME ZONE</div>
         <h1>Game Library</h1>
         <p>Find something fun to play.</p>
       </div>
+
       <div class="toolbar">
-        <input id="game-search" type="search" placeholder="Search games...">
+
+        <label class="visually-hidden" for="game-search">
+          Search games
+        </label>
+
+        <input
+          id="game-search"
+          type="search"
+          placeholder="Search games..."
+          autocomplete="off"
+        >
+
+        <label class="visually-hidden" for="game-category">
+          Filter games by category
+        </label>
+
         <select id="game-category">
           <option value="all">All categories</option>
           <option value="arcade">Arcade</option>
@@ -96,247 +189,702 @@
           <option value="strategy">Strategy</option>
           <option value="creative">Creative</option>
         </select>
+
       </div>
-      <div class="result-count" id="game-count"></div>
+
+      <div class="result-count" id="game-count" aria-live="polite"></div>
+
       <div class="game-grid" id="games-grid"></div>
+
     </section>
 
     <!-- BROWSER -->
-    <section class="page" id="page-browser">
+    <section class="page" id="page-browser" aria-label="Browser">
+
       <div class="page-heading">
         <div class="eyebrow">EXPLORE THE INTERNET</div>
         <h1>Web Browser</h1>
         <p>Enter a website address or search the web.</p>
       </div>
+
       <form class="browser-search" id="browser-form">
-        <input id="browser-url" placeholder="Search or enter a website address..." autocomplete="off">
-        <button class="primary-btn">GO ↗</button>
+
+        <label class="visually-hidden" for="browser-url">
+          Website address or search
+        </label>
+
+        <input
+          id="browser-url"
+          type="text"
+          placeholder="Search or enter a website address..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+
+        <button class="primary-btn" type="submit">
+          GO ↗
+        </button>
+
       </form>
+
       <div class="browser-shortcuts">
-        <button data-url="https://www.google.com">Google</button>
-        <button data-url="https://www.youtube.com">YouTube</button>
-        <button data-url="https://www.wikipedia.org">Wikipedia</button>
-        <button data-url="https://www.nationalgeographic.com">National Geographic</button>
+
+        <button type="button" data-url="https://www.google.com">
+          Google
+        </button>
+
+        <button type="button" data-url="https://www.youtube.com">
+          YouTube
+        </button>
+
+        <button type="button" data-url="https://www.wikipedia.org">
+          Wikipedia
+        </button>
+
+        <button type="button" data-url="https://www.nationalgeographic.com">
+          National Geographic
+        </button>
+
       </div>
+
       <div class="browser-viewer">
+
         <div class="viewer-top">
-          <span class="viewer-dot"></span>
-          <span class="viewer-dot"></span>
-          <span class="viewer-dot"></span>
-          <span id="browser-label">Ready to explore</span>
+          <span class="viewer-dot" aria-hidden="true"></span>
+          <span class="viewer-dot" aria-hidden="true"></span>
+          <span class="viewer-dot" aria-hidden="true"></span>
+          <span id="browser-label" aria-live="polite">
+            Ready to explore
+          </span>
         </div>
-        <iframe id="browser-frame" title="Website viewer" src="about:blank"></iframe>
-        <div class="viewer-fallback">Some websites block being displayed inside another website. If a page doesn't load, use the button below to open it separately.</div>
-        <button class="secondary-btn" id="browser-open">OPEN SEPARATELY ↗</button>
+
+        <iframe
+          id="browser-frame"
+          title="Website viewer"
+          src="about:blank"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="fullscreen"
+        ></iframe>
+
+        <div class="viewer-fallback">
+          Some websites block being displayed inside another website.
+          If a page doesn't load, use the button below to open it separately.
+        </div>
+
+        <button
+          class="secondary-btn"
+          id="browser-open"
+          type="button"
+        >
+          OPEN SEPARATELY ↗
+        </button>
+
       </div>
+
     </section>
 
     <!-- FAVORITES -->
-    <section class="page" id="page-favorites">
+    <section class="page" id="page-favorites" aria-label="Favorites">
+
       <div class="page-heading">
         <div class="eyebrow">YOUR COLLECTION</div>
         <h1>Favorites</h1>
         <p>Games you've saved.</p>
       </div>
+
       <div class="game-grid" id="favorites-grid"></div>
-      <p class="empty-message" id="favorites-empty">No favorites yet. Tap the ☆ on a game to save it here.</p>
+
+      <p class="empty-message" id="favorites-empty">
+        No favorites yet. Tap the ☆ on a game to save it here.
+      </p>
+
     </section>
 
     <!-- RECENTLY PLAYED -->
-    <section class="page" id="page-recent">
+    <section class="page" id="page-recent" aria-label="Recently Played">
+
       <div class="page-heading">
         <div class="eyebrow">BACK IN THE GAME</div>
         <h1>Recently Played</h1>
         <p>Your recently opened games.</p>
       </div>
+
       <div class="game-grid" id="recent-grid"></div>
-      <p class="empty-message" id="recent-empty">You haven't opened any games yet.</p>
+
+      <p class="empty-message" id="recent-empty">
+        You haven't opened any games yet.
+      </p>
+
     </section>
 
     <!-- GAME PLAYER -->
-    <section class="page" id="page-player">
+    <section class="page" id="page-player" aria-label="Game Player">
+
       <div class="page-heading player-heading">
-        <button class="text-btn" data-go="games">← BACK TO GAMES</button>
+
+        <button
+          class="text-btn"
+          type="button"
+          data-go="games"
+        >
+          ← BACK TO GAMES
+        </button>
+
         <h1 id="player-title">Game</h1>
+
       </div>
+
       <div class="game-viewer">
-        <iframe id="game-frame" title="Game player" allowfullscreen></iframe>
+
+        <iframe
+          id="game-frame"
+          title="Game player"
+          loading="lazy"
+          allowfullscreen
+        ></iframe>
+
       </div>
+
       <div class="player-actions">
-        <button class="secondary-btn" id="game-open">OPEN GAME SEPARATELY ↗</button>
-        <button class="secondary-btn" id="game-fullscreen">⛶ FULLSCREEN</button>
+
+        <button
+          class="secondary-btn"
+          id="game-open"
+          type="button"
+        >
+          OPEN GAME SEPARATELY ↗
+        </button>
+
+        <button
+          class="secondary-btn"
+          id="game-fullscreen"
+          type="button"
+        >
+          ⛶ FULLSCREEN
+        </button>
+
       </div>
-      <p class="viewer-fallback">If the game does not load, the website may block embedded play. Try opening it separately.</p>
+
+      <p class="viewer-fallback">
+        If the game does not load, the website may block embedded play.
+        Try opening it separately.
+      </p>
+
     </section>
 
     <!-- MUSIC -->
-    <section class="page" id="page-music">
+    <section class="page" id="page-music" aria-label="Music Player">
+
       <div class="page-heading">
         <div class="eyebrow">YOUR SOUNDTRACK</div>
         <h1>Music Player</h1>
         <p>Choose an audio file from your device.</p>
       </div>
+
       <div class="music-card">
-        <div class="album-art" id="album-art">♫</div>
+
+        <div class="album-art" id="album-art" aria-hidden="true">
+          ♫
+        </div>
+
         <h2 id="track-name">No track selected</h2>
-        <p id="music-status">Choose a music file to get started.</p>
-        <input type="file" id="music-file" accept="audio/*">
-        <audio id="music-audio" controls></audio>
-        <p class="music-note">Your music stays on your device. It is not uploaded to this website.</p>
+
+        <p id="music-status" aria-live="polite">
+          Choose a music file to get started.
+        </p>
+
+        <label for="music-file">Choose an audio file</label>
+
+        <input
+          type="file"
+          id="music-file"
+          accept="audio/*"
+        >
+
+        <audio
+          id="music-audio"
+          controls
+          preload="metadata"
+        ></audio>
+
+        <p class="music-note">
+          Your music stays on your device. It is not uploaded to this website.
+        </p>
+
       </div>
+
     </section>
 
     <!-- WEATHER -->
-    <section class="page" id="page-weather">
+    <section class="page" id="page-weather" aria-label="Weather">
+
       <div class="page-heading">
         <div class="eyebrow">WHAT'S HAPPENING OUTSIDE?</div>
         <h1>Weather</h1>
         <p>Look up weather for a city.</p>
       </div>
+
       <form class="weather-search" id="weather-form">
-        <input id="weather-city" placeholder="Enter a city..." value="Los Angeles">
-        <button class="primary-btn">SEARCH</button>
+
+        <label class="visually-hidden" for="weather-city">
+          Enter a city
+        </label>
+
+        <input
+          id="weather-city"
+          type="text"
+          placeholder="Enter a city..."
+          value="Los Angeles"
+          autocomplete="off"
+        >
+
+        <button class="primary-btn" type="submit">
+          SEARCH
+        </button>
+
       </form>
-      <div class="weather-card" id="weather-result">
-        <div class="weather-symbol" id="weather-icon">☁</div>
-        <div class="weather-temp" id="weather-temp">--°</div>
-        <h2 id="weather-place">Search for a city</h2>
-        <p id="weather-description">Weather information will appear here.</p>
-        <div class="weather-details">
-          <div><span>WIND</span><b id="weather-wind">--</b></div>
-          <div><span>HUMIDITY</span><b id="weather-humidity">--</b></div>
+
+      <div class="weather-card" id="weather-result" aria-live="polite">
+
+        <div class="weather-symbol" id="weather-icon" aria-hidden="true">
+          ☁
         </div>
+
+        <div class="weather-temp" id="weather-temp">--°</div>
+
+        <h2 id="weather-place">Search for a city</h2>
+
+        <p id="weather-description">
+          Weather information will appear here.
+        </p>
+
+        <div class="weather-details">
+
+          <div>
+            <span>WIND</span>
+            <b id="weather-wind">--</b>
+          </div>
+
+          <div>
+            <span>HUMIDITY</span>
+            <b id="weather-humidity">--</b>
+          </div>
+
+        </div>
+
         <p class="weather-updated" id="weather-updated"></p>
+
       </div>
+
     </section>
 
     <!-- NEWS -->
-    <section class="page" id="page-news">
+    <section class="page" id="page-news" aria-label="News and Discovery">
+
       <div class="page-heading">
         <div class="eyebrow">STAY IN THE KNOW</div>
         <h1>News & Discovery</h1>
         <p>Explore news, sports, science, and more.</p>
       </div>
+
       <div class="news-grid">
-        <a class="news-card" href="https://apnews.com" target="_blank" rel="noopener"><span>📰</span><b>Associated Press</b><small>World news and updates</small><i>VISIT SITE ↗</i></a>
-        <a class="news-card" href="https://www.bbc.com/news" target="_blank" rel="noopener"><span>🌍</span><b>BBC News</b><small>News from around the world</small><i>VISIT SITE ↗</i></a>
-        <a class="news-card" href="https://www.espn.com" target="_blank" rel="noopener"><span>⚽</span><b>ESPN</b><small>Sports news and scores</small><i>VISIT SITE ↗</i></a>
-        <a class="news-card" href="https://www.sciencenews.org" target="_blank" rel="noopener"><span>🔬</span><b>Science News</b><small>Discover science and technology</small><i>VISIT SITE ↗</i></a>
-        <a class="news-card" href="https://www.nationalgeographic.com" target="_blank" rel="noopener"><span>🌌</span><b>National Geographic</b><small>Nature, history, and exploration</small><i>VISIT SITE ↗</i></a>
-        <a class="news-card" href="https://www.npr.org" target="_blank" rel="noopener"><span>🎙️</span><b>NPR</b><small>Stories and reporting</small><i>VISIT SITE ↗</i></a>
+
+        <a
+          class="news-card"
+          href="https://apnews.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>📰</span>
+          <b>Associated Press</b>
+          <small>World news and updates</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
+        <a
+          class="news-card"
+          href="https://www.bbc.com/news"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>🌍</span>
+          <b>BBC News</b>
+          <small>News from around the world</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
+        <a
+          class="news-card"
+          href="https://www.espn.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>⚽</span>
+          <b>ESPN</b>
+          <small>Sports news and scores</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
+        <a
+          class="news-card"
+          href="https://www.sciencenews.org"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>🔬</span>
+          <b>Science News</b>
+          <small>Discover science and technology</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
+        <a
+          class="news-card"
+          href="https://www.nationalgeographic.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>🌌</span>
+          <b>National Geographic</b>
+          <small>Nature, history, and exploration</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
+        <a
+          class="news-card"
+          href="https://www.npr.org"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>🎙️</span>
+          <b>NPR</b>
+          <small>Stories and reporting</small>
+          <i>VISIT SITE ↗</i>
+        </a>
+
       </div>
+
     </section>
 
     <!-- ZER0CHAT -->
-    <section class="page" id="page-chat">
+    <section class="page" id="page-chat" aria-label="ZER0CHAT">
 
-      <!-- The extra chat-page heading was removed here -->
-
+      <!-- CHAT AUTHENTICATION -->
       <div class="chat-auth" id="chat-auth">
+
         <div class="chat-auth-card">
-          <div class="chat-auth-icon">💬</div>
+
+          <div class="chat-auth-icon" aria-hidden="true">💬</div>
+
           <div class="eyebrow">WELCOME TO THE COMMUNITY</div>
+
           <h2>Enter ZER0CHAT</h2>
-          <p>Sign in or create an account to join the conversation.</p>
+
+          <p>
+            Sign in or create an account to join the conversation.
+          </p>
+
           <label for="chat-username">Username</label>
-          <input id="chat-username" type="text" maxlength="24" placeholder="Enter your username" autocomplete="username">
+
+          <input
+            id="chat-username"
+            type="text"
+            maxlength="24"
+            placeholder="Enter your username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+          >
+
           <label for="chat-password">Password</label>
-          <input id="chat-password" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+
+          <input
+            id="chat-password"
+            type="password"
+            placeholder="At least 6 characters"
+            autocomplete="current-password"
+          >
+
           <div class="chat-auth-actions">
-            <button class="primary-btn" id="chat-signup" type="button">CREATE ACCOUNT</button>
-            <button class="secondary-btn" id="chat-login" type="button">SIGN IN</button>
+
+            <button
+              class="primary-btn"
+              id="chat-signup"
+              type="button"
+            >
+              CREATE ACCOUNT
+            </button>
+
+            <button
+              class="secondary-btn"
+              id="chat-login"
+              type="button"
+            >
+              SIGN IN
+            </button>
+
           </div>
-          <p class="chat-status" id="chat-auth-status" aria-live="polite"></p>
+
+          <p
+            class="chat-status"
+            id="chat-auth-status"
+            aria-live="polite"
+          ></p>
+
         </div>
+
       </div>
 
+      <!-- CHAT APPLICATION -->
       <div class="chat-layout" id="chat-layout" hidden>
+
         <aside class="chat-rail">
+
+          <!-- CHANNELS -->
           <div class="chat-rail-section">
-            <div class="chat-panel-heading"><h3>CHANNELS</h3></div>
-            <div id="chat-channel-list" class="chat-list"></div>
+
+            <div class="chat-panel-heading">
+              <h3>CHANNELS</h3>
+            </div>
+
+            <div
+              id="chat-channel-list"
+              class="chat-list"
+            ></div>
+
           </div>
 
+          <!-- PRIVATE GROUPS -->
           <div class="chat-rail-section">
+
             <div class="chat-panel-heading">
+
               <h3>PRIVATE GROUPS</h3>
-              <button id="chat-create-group" title="Create a private group">+</button>
+
+              <button
+                id="chat-create-group"
+                type="button"
+                title="Create a private group"
+                aria-label="Create a private group"
+              >+</button>
+
             </div>
+
             <div id="chat-private-list" class="chat-list">
               <p class="chat-muted">No private groups yet.</p>
             </div>
+
           </div>
 
+          <!-- DIRECT MESSAGES -->
           <div class="chat-rail-section">
+
             <div class="chat-panel-heading">
+
               <h3>DIRECT MESSAGES</h3>
-              <button id="chat-create-dm" title="Start a direct message">+</button>
+
+              <button
+                id="chat-create-dm"
+                type="button"
+                title="Start a direct message"
+                aria-label="Start a direct message"
+              >+</button>
+
             </div>
+
             <div id="chat-dm-list" class="chat-list">
               <p class="chat-muted">No DMs yet.</p>
             </div>
+
           </div>
 
+          <!-- ACCOUNT -->
           <div class="chat-account">
+
             <div class="chat-avatar" id="chat-my-avatar">?</div>
+
             <div class="chat-account-info">
               <b id="chat-my-name">Member</b>
               <small>ZER0CHAT MEMBER</small>
             </div>
-            <button id="chat-logout" title="Sign out">↪</button>
+
+            <button
+              id="chat-logout"
+              type="button"
+              title="Sign out"
+              aria-label="Sign out"
+            >↪</button>
+
           </div>
+
         </aside>
 
+        <!-- CHAT MAIN -->
         <div class="chat-main">
+
           <div class="chat-top">
+
             <div>
-              <div class="chat-current-kicker" id="chat-current-type">PUBLIC CHANNEL</div>
+
+              <div
+                class="chat-current-kicker"
+                id="chat-current-type"
+              >
+                PUBLIC CHANNEL
+              </div>
+
               <h2>
                 <span id="chat-current-symbol">#</span>
                 <span id="chat-current-name">general</span>
               </h2>
-              <p id="chat-current-description">Welcome to the community.</p>
+
+              <p id="chat-current-description">
+                Welcome to the community.
+              </p>
+
             </div>
-            <button id="chat-refresh" title="Refresh messages">↻</button>
+
+            <button
+              id="chat-refresh"
+              type="button"
+              title="Refresh messages"
+              aria-label="Refresh messages"
+            >↻</button>
+
           </div>
 
-          <div class="chat-messages" id="chat-messages" aria-live="polite">
+          <div
+            class="chat-messages"
+            id="chat-messages"
+            aria-live="polite"
+            aria-relevant="additions text"
+            role="log"
+          >
+
             <div class="chat-empty-state">
-              <div>✦</div>
+              <div aria-hidden="true">✦</div>
               <h3>Welcome to ZER0CHAT</h3>
               <p>Choose a channel to start talking.</p>
             </div>
+
           </div>
 
+          <!-- MESSAGE COMPOSER -->
           <form class="chat-composer" id="chat-message-form">
-            <input id="chat-message-input" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" disabled>
-            <button id="chat-send" type="submit" disabled aria-label="Send message">➤</button>
+
+            <label
+              class="visually-hidden"
+              for="chat-message-input"
+            >
+              Write a message
+            </label>
+
+            <input
+              id="chat-message-input"
+              type="text"
+              maxlength="2000"
+              placeholder="Write a message..."
+              autocomplete="off"
+              disabled
+            >
+
+            <button
+              id="chat-send"
+              type="submit"
+              disabled
+              aria-label="Send message"
+            >➤</button>
+
           </form>
 
-          <div class="chat-composer-note">Be respectful. Never share passwords or private information.</div>
+          <div class="chat-composer-note">
+            Be respectful. Never share passwords or private information.
+          </div>
+
         </div>
+
       </div>
 
       <!-- CHAT MODAL -->
       <div class="chat-modal" id="chat-modal" hidden>
-        <div class="chat-modal-card">
-          <button class="chat-modal-close" id="chat-modal-close" aria-label="Close">×</button>
-          <div class="eyebrow" id="chat-modal-kicker">COMMUNITY</div>
-          <h2 id="chat-modal-title">Create a private group</h2>
-          <p id="chat-modal-description">Give your group a name.</p>
-          <label for="chat-new-name" id="chat-name-label">Group name</label>
-          <input id="chat-new-name" type="text" maxlength="40" placeholder="e.g. Project Crew">
-          <label for="chat-invite-username" id="chat-invite-label">Invite by username <span>(optional)</span></label>
-          <input id="chat-invite-username" type="text" maxlength="24" placeholder="Enter an existing username">
-          <p class="chat-modal-help" id="chat-modal-help">Only members can see a private group.</p>
-          <button class="primary-btn" id="chat-modal-create" type="button">CREATE GROUP</button>
-          <p class="chat-status" id="chat-modal-status" aria-live="polite"></p>
+
+        <div
+          class="chat-modal-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="chat-modal-title"
+          aria-describedby="chat-modal-description"
+        >
+
+          <button
+            class="chat-modal-close"
+            id="chat-modal-close"
+            type="button"
+            aria-label="Close dialog"
+          >×</button>
+
+          <div class="eyebrow" id="chat-modal-kicker">
+            COMMUNITY
+          </div>
+
+          <h2 id="chat-modal-title">
+            Create a private group
+          </h2>
+
+          <p id="chat-modal-description">
+            Give your group a name.
+          </p>
+
+          <label for="chat-new-name" id="chat-name-label">
+            Group name
+          </label>
+
+          <input
+            id="chat-new-name"
+            type="text"
+            maxlength="40"
+            placeholder="e.g. Project Crew"
+          >
+
+          <label for="chat-invite-username" id="chat-invite-label">
+            Invite by username <span>(optional)</span>
+          </label>
+
+          <input
+            id="chat-invite-username"
+            type="text"
+            maxlength="24"
+            placeholder="Enter an existing username"
+            autocomplete="off"
+          >
+
+          <p class="chat-modal-help" id="chat-modal-help">
+            Only members can see a private group.
+          </p>
+
+          <button
+            class="primary-btn"
+            id="chat-modal-create"
+            type="button"
+          >
+            CREATE GROUP
+          </button>
+
+          <p
+            class="chat-status"
+            id="chat-modal-status"
+            aria-live="polite"
+          ></p>
+
         </div>
+
       </div>
+
     </section>
 
     <!-- SETTINGS -->
-    <section class="page" id="page-settings">
+    <section class="page" id="page-settings" aria-label="Settings">
+
       <div class="page-heading">
         <div class="eyebrow">MAKE IT YOURS</div>
         <h1>Settings</h1>
@@ -344,121 +892,412 @@
       </div>
 
       <div class="settings-grid">
+
+        <!-- ACCENT COLOR -->
         <div class="setting-card">
+
           <h3>Accent Color</h3>
           <p>Choose your interface color.</p>
+
           <div class="color-options">
-            <button class="color-dot" data-color="#36a8ff" style="--dot:#36a8ff" aria-label="Blue"></button>
-            <button class="color-dot" data-color="#a855f7" style="--dot:#a855f7" aria-label="Purple"></button>
-            <button class="color-dot" data-color="#22d3a6" style="--dot:#22d3a6" aria-label="Green"></button>
-            <button class="color-dot" data-color="#ff5e9c" style="--dot:#ff5e9c" aria-label="Pink"></button>
-            <button class="color-dot" data-color="#ff9f43" style="--dot:#ff9f43" aria-label="Orange"></button>
+
+            <button
+              class="color-dot"
+              type="button"
+              data-color="#36a8ff"
+              style="--dot:#36a8ff"
+              aria-label="Blue accent"
+            ></button>
+
+            <button
+              class="color-dot"
+              type="button"
+              data-color="#a855f7"
+              style="--dot:#a855f7"
+              aria-label="Purple accent"
+            ></button>
+
+            <button
+              class="color-dot"
+              type="button"
+              data-color="#22d3a6"
+              style="--dot:#22d3a6"
+              aria-label="Green accent"
+            ></button>
+
+            <button
+              class="color-dot"
+              type="button"
+              data-color="#ff5e9c"
+              style="--dot:#ff5e9c"
+              aria-label="Pink accent"
+            ></button>
+
+            <button
+              class="color-dot"
+              type="button"
+              data-color="#ff9f43"
+              style="--dot:#ff9f43"
+              aria-label="Orange accent"
+            ></button>
+
           </div>
+
         </div>
 
+        <!-- BACKGROUND -->
         <div class="setting-card">
+
           <h3>Background</h3>
           <p>Choose your space atmosphere.</p>
+
+          <label class="visually-hidden" for="background-select">
+            Background theme
+          </label>
+
           <select id="background-select">
             <option value="default">Deep Space</option>
             <option value="midnight">Midnight Blue</option>
             <option value="purple">Purple Nebula</option>
             <option value="black">Black Hole</option>
           </select>
+
         </div>
 
+        <!-- PARTICLE AMOUNT -->
         <div class="setting-card">
+
           <h3>Particle Amount</h3>
           <p>Change how many particles appear.</p>
-          <input type="range" id="particle-count" min="10" max="150" value="65">
+
+          <label class="visually-hidden" for="particle-count">
+            Particle amount
+          </label>
+
+          <input
+            type="range"
+            id="particle-count"
+            min="10"
+            max="150"
+            value="65"
+          >
+
           <span id="particle-count-value">65</span>
+
         </div>
 
+        <!-- PARTICLE SPEED -->
         <div class="setting-card">
+
           <h3>Particle Speed</h3>
           <p>Adjust the movement speed.</p>
-          <input type="range" id="particle-speed" min="1" max="10" value="3">
+
+          <label class="visually-hidden" for="particle-speed">
+            Particle speed
+          </label>
+
+          <input
+            type="range"
+            id="particle-speed"
+            min="1"
+            max="10"
+            value="3"
+          >
+
           <span id="particle-speed-value">3</span>
+
         </div>
 
+        <!-- GLOW -->
         <div class="setting-card setting-row">
-          <div><h3>Glow Effects</h3><p>Enable glowing accents.</p></div>
-          <input type="checkbox" id="glow-toggle" checked>
+
+          <div>
+            <h3>Glow Effects</h3>
+            <p>Enable glowing accents.</p>
+          </div>
+
+          <input
+            type="checkbox"
+            id="glow-toggle"
+            checked
+          >
+
         </div>
 
+        <!-- COMPACT -->
         <div class="setting-card setting-row">
-          <div><h3>Compact Cards</h3><p>Make game cards smaller.</p></div>
-          <input type="checkbox" id="compact-toggle">
+
+          <div>
+            <h3>Compact Cards</h3>
+            <p>Make game cards smaller.</p>
+          </div>
+
+          <input
+            type="checkbox"
+            id="compact-toggle"
+          >
+
         </div>
 
+        <!-- ANIMATIONS -->
         <div class="setting-card setting-row">
-          <div><h3>Animations</h3><p>Enable interface animations.</p></div>
-          <input type="checkbox" id="animation-toggle" checked>
+
+          <div>
+            <h3>Animations</h3>
+            <p>Enable interface animations.</p>
+          </div>
+
+          <input
+            type="checkbox"
+            id="animation-toggle"
+            checked
+          >
+
         </div>
 
+        <!-- GREETING -->
         <div class="setting-card">
+
           <h3>Homepage Greeting</h3>
           <p>Change the main welcome message.</p>
-          <input type="text" id="greeting-input" placeholder="Explore Beyond.">
-          <button class="secondary-btn" id="greeting-save">SAVE GREETING</button>
+
+          <label class="visually-hidden" for="greeting-input">
+            Homepage greeting
+          </label>
+
+          <input
+            type="text"
+            id="greeting-input"
+            maxlength="60"
+            placeholder="Explore Beyond."
+          >
+
+          <button
+            class="secondary-btn"
+            id="greeting-save"
+            type="button"
+          >
+            SAVE GREETING
+          </button>
+
         </div>
+
       </div>
 
-      <button class="reset-btn" id="reset-settings">RESET SETTINGS</button>
+      <button
+        class="reset-btn"
+        id="reset-settings"
+        type="button"
+      >
+        RESET SETTINGS
+      </button>
+
     </section>
 
-    <footer>ZER0GRAVITY <span>·</span> EXPLORE BEYOND.</footer>
+    <!-- FOOTER -->
+    <footer>
+      ZER0GRAVITY <span>·</span> EXPLORE BEYOND.
+    </footer>
+
   </main>
 
-  <!-- macOS-style application Dock -->
+  <!-- APPLICATION DOCK -->
   <div class="dock-zone" id="dock-zone">
-    <nav class="app-dock" id="app-dock" aria-label="Main application dock">
-      <button class="dock-app active" data-page="home" title="Home" aria-label="Home"><span>⌂</span></button>
-      <button class="dock-app" data-page="games" title="Games" aria-label="Games"><span>🎮</span></button>
-      <button class="dock-app" data-page="browser" title="Browser" aria-label="Browser"><span>🌐</span></button>
-      <button class="dock-app" data-page="favorites" title="Favorites" aria-label="Favorites"><span>⭐</span></button>
-      <button class="dock-app" data-page="recent" title="Recently Played" aria-label="Recently Played"><span>🕘</span></button>
-      <button class="dock-app" data-page="music" title="Music Player" aria-label="Music Player"><span>♫</span></button>
-      <button class="dock-app" data-page="weather" title="Weather" aria-label="Weather"><span>🌤️</span></button>
-      <button class="dock-app" data-page="news" title="News" aria-label="News"><span>📰</span></button>
-      <button class="dock-app" data-page="chat" title="ZER0CHAT" aria-label="ZER0CHAT"><span>💬</span></button>
-      <button class="dock-app" data-page="settings" title="Settings" aria-label="Settings"><span>⚙️</span></button>
+
+    <nav
+      class="app-dock"
+      id="app-dock"
+      aria-label="Main application dock"
+    >
+
+      <button
+        class="dock-app active"
+        type="button"
+        data-page="home"
+        title="Home"
+        aria-label="Home"
+      ><span>⌂</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="games"
+        title="Games"
+        aria-label="Games"
+      ><span>🎮</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="browser"
+        title="Browser"
+        aria-label="Browser"
+      ><span>🌐</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="favorites"
+        title="Favorites"
+        aria-label="Favorites"
+      ><span>⭐</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="recent"
+        title="Recently Played"
+        aria-label="Recently Played"
+      ><span>🕘</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="music"
+        title="Music Player"
+        aria-label="Music Player"
+      ><span>♫</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="weather"
+        title="Weather"
+        aria-label="Weather"
+      ><span>🌤️</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="news"
+        title="News"
+        aria-label="News"
+      ><span>📰</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="chat"
+        title="ZER0CHAT"
+        aria-label="ZER0CHAT"
+      ><span>💬</span></button>
+
+      <button
+        class="dock-app"
+        type="button"
+        data-page="settings"
+        title="Settings"
+        aria-label="Settings"
+      ><span>⚙️</span></button>
+
       <span class="dock-divider" aria-hidden="true"></span>
-      <button class="dock-app all-apps-button" id="all-apps-btn" title="All Apps" aria-label="All Apps"><span>▦</span></button>
+
+      <button
+        class="dock-app all-apps-button"
+        id="all-apps-btn"
+        type="button"
+        title="All Apps"
+        aria-label="All Apps"
+        aria-controls="apps-overlay"
+      ><span>▦</span></button>
+
     </nav>
+
   </div>
 
-  <!-- All Apps launcher -->
+  <!-- ALL APPS LAUNCHER -->
   <div class="apps-overlay" id="apps-overlay" hidden>
-    <section class="apps-panel" role="dialog" aria-modal="true" aria-labelledby="apps-title">
+
+    <section
+      class="apps-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apps-title"
+    >
+
       <div class="apps-panel-header">
+
         <div>
           <div class="eyebrow">ZER0GRAVITY</div>
           <h2 id="apps-title">All Apps</h2>
         </div>
-        <button class="apps-close" id="apps-close" aria-label="Close All Apps">×</button>
+
+        <button
+          class="apps-close"
+          id="apps-close"
+          type="button"
+          aria-label="Close All Apps"
+        >×</button>
+
       </div>
 
       <div class="apps-grid">
-        <button class="app-launcher-item" data-launch-page="home"><span>⌂</span><b>Home</b></button>
-        <button class="app-launcher-item" data-launch-page="games"><span>🎮</span><b>Games</b></button>
-        <button class="app-launcher-item" data-launch-page="browser"><span>🌐</span><b>Browser</b></button>
-        <button class="app-launcher-item" data-launch-page="favorites"><span>⭐</span><b>Favorites</b></button>
-        <button class="app-launcher-item" data-launch-page="recent"><span>🕘</span><b>Recently Played</b></button>
-        <button class="app-launcher-item" data-launch-page="player"><span>🕹️</span><b>Game Player</b></button>
-        <button class="app-launcher-item" data-launch-page="music"><span>♫</span><b>Music Player</b></button>
-        <button class="app-launcher-item" data-launch-page="weather"><span>🌤️</span><b>Weather</b></button>
-        <button class="app-launcher-item" data-launch-page="news"><span>📰</span><b>News</b></button>
-        <button class="app-launcher-item" data-launch-page="chat"><span>💬</span><b>ZER0CHAT</b></button>
-        <button class="app-launcher-item" data-launch-page="settings"><span>⚙️</span><b>Settings</b></button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="home">
+          <span>⌂</span><b>Home</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="games">
+          <span>🎮</span><b>Games</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="browser">
+          <span>🌐</span><b>Browser</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="favorites">
+          <span>⭐</span><b>Favorites</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="recent">
+          <span>🕘</span><b>Recently Played</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="player">
+          <span>🕹️</span><b>Game Player</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="music">
+          <span>♫</span><b>Music Player</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="weather">
+          <span>🌤️</span><b>Weather</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="news">
+          <span>📰</span><b>News</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="chat">
+          <span>💬</span><b>ZER0CHAT</b>
+        </button>
+
+        <button class="app-launcher-item" type="button" data-launch-page="settings">
+          <span>⚙️</span><b>Settings</b>
+        </button>
+
       </div>
+
     </section>
+
   </div>
+
 </div>
 
-<div id="zg-toast"></div>
+<!-- TOAST NOTIFICATIONS -->
+<div
+  id="zg-toast"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+></div>
 
+<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
+
+<!-- MAIN JAVASCRIPT -->
+<script src="script.js" defer></script>
+
 </body>
 </html>
