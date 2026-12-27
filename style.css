@@ -13,7 +13,6 @@
   --muted: #8494aa;
   --border: rgba(143,177,220,.13);
   --glow: 0 0 22px rgba(54,168,255,.17);
-
   --topbar-height: 68px;
   --dock-space: 125px;
 }
@@ -171,6 +170,7 @@ select:focus-visible {
   color: var(--text);
   font-size: 23px;
   padding: 5px;
+  display: none !important;
 }
 
 .top-right {
@@ -206,10 +206,6 @@ select:focus-visible {
   display: none !important;
 }
 
-.menu-btn {
-  display: none !important;
-}
-
 /* =====================================
    MAIN CONTENT
 ===================================== */
@@ -222,7 +218,8 @@ select:focus-visible {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 100px 38px var(--dock-space);
+  overscroll-behavior-y: contain;
+  padding: 100px 38px calc(var(--dock-space) + 20px);
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(132,148,170,.35) transparent;
@@ -377,15 +374,11 @@ select:focus-visible {
   z-index: 2;
 }
 
-/* Hide old homepage sections */
-
 #page-home > .section-heading,
 #page-home > .quick-grid,
 #page-home > #home-recent {
   display: none !important;
 }
-
-/* Typing cursor */
 
 #page-home .hero h1.typing::after {
   content: "";
@@ -1180,10 +1173,9 @@ body.compact .game-info {
 
 .chat-layout {
   width: 100%;
-  height: calc(100vh - 225px);
-  height: calc(100dvh - 225px);
-  min-height: 350px;
-  max-height: 850px;
+  height: min(760px, calc(100dvh - 245px));
+  min-height: 320px;
+  max-height: 760px;
   display: grid;
   grid-template-columns: 225px minmax(0,1fr);
   border: 1px solid var(--border);
@@ -1398,9 +1390,12 @@ body.compact .game-info {
 /* MESSAGE AREA */
 
 .chat-messages {
+  min-width: 0;
   min-height: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(132,148,170,.3) transparent;
@@ -2048,14 +2043,15 @@ body.apps-open {
   .chat-layout {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 190px);
-    min-height: 350px;
+    height: calc(100dvh - 220px);
+    min-height: 280px;
     max-height: none;
   }
 
   .chat-rail {
     flex: 0 0 auto;
-    max-height: 38%;
+    max-height: 30%;
+    min-height: 0;
     overflow-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--border);
@@ -2084,7 +2080,7 @@ body.apps-open {
   .chat-main {
     min-height: 0;
     height: auto;
-    flex: 1 1 auto;
+    flex: 1 1 0;
   }
 
   .chat-top {
@@ -2094,7 +2090,7 @@ body.apps-open {
 
   .chat-messages {
     min-height: 0;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     padding: 12px;
   }
 
@@ -2148,8 +2144,6 @@ body.apps-open {
     height: 26px;
     margin: 0 1px;
   }
-
-  /* Keep the most important apps visible on small screens */
 
   .dock-app[data-page="favorites"],
   .dock-app[data-page="recent"],
@@ -2208,6 +2202,35 @@ body.apps-open {
   .chat-auth-card {
     padding: 18px;
   }
+
+  .main-content {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .chat-top h2 {
+    font-size: 14px;
+  }
+
+  .chat-layout {
+    height: calc(100dvh - 205px);
+    min-height: 260px;
+  }
+}
+
+/* =====================================
+   TOUCHSCREEN DOCK
+===================================== */
+
+@media (hover: none) {
+  .app-dock {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dock-app {
+    opacity: 1;
+  }
 }
 
 /* =====================================
@@ -2225,92 +2248,24 @@ body.apps-open {
   }
 }
 
-/* Disable typing cursor when animations are off */
-
 body.no-animations #page-home .hero h1.typing::after {
   animation: none;
   opacity: 1;
-}
-/* =====================================
-   ZER0GRAVITY — FINAL LAYOUT FIXES
-===================================== */
-
-/* Keep every page scrollable above the dock */
-.main-content {
-  height: 100dvh;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  padding-bottom: calc(var(--dock-space) + 20px);
-}
-
-/* Keep chat inside the available screen */
-#page-chat.active {
-  min-width: 0;
-}
-
-#page-chat .chat-layout {
-  height: clamp(350px, calc(100dvh - 190px), 850px);
-  min-height: 350px;
-  max-height: none;
-}
-
-/* Prevent chat content from stretching its layout */
-.chat-layout,
-.chat-main,
-.chat-rail {
-  min-width: 0;
-  min-height: 0;
-}
-
-.chat-messages {
-  overflow-wrap: anywhere;
-}
-
-/* Make the dock accessible on touchscreens */
-@media (hover: none) {
-  .app-dock {
-    opacity: 1;
-    transform: none;
-  }
-
-  .dock-app {
-    opacity: 1;
-  }
-}
-
-/* Improve mobile chat space */
-@media (max-width: 620px) {
-  #page-chat .chat-layout {
+}/* FINAL CHAT HEIGHT FIX */
+@media (max-height: 650px) {
+  .chat-layout {
+    min-height: 230px;
     height: calc(100dvh - 190px);
-    min-height: 350px;
   }
 
-  #page-chat .chat-rail {
-    max-height: 30%;
-    overflow-y: auto;
-  }
-
-  #page-chat .chat-main {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  #page-chat .chat-messages {
-    flex: 1 1 0;
+  .chat-rail {
     min-height: 0;
   }
 }
 
-/* Prevent narrow screens from causing horizontal overflow */
-@media (max-width: 380px) {
-  .main-content {
-    padding-left: 11px;
-    padding-right: 11px;
-  }
-
-  .chat-top h2 {
-    font-size: 14px;
+@media (max-width: 620px) {
+  .chat-layout {
+    min-height: 240px;
+    height: calc(100dvh - 220px);
   }
 }
