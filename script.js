@@ -755,6 +755,8 @@ async function ensureProfile(user, preferredUsername) {
     username = "member" + user.id.slice(0, 5);
   }
 
+  console.log("ZER0CHAT: Checking profile...", user.id);
+
   const { data: existing, error: readError } =
     await supabaseClient
       .from("profiles")
@@ -762,7 +764,9 @@ async function ensureProfile(user, preferredUsername) {
       .eq("id", user.id)
       .maybeSingle();
 
-  if (readError) throw readError;
+  if (readError) {
+    throw new Error("PROFILE LOOKUP FAILED: " + readError.message);
+  }
 
   if (existing) {
     chatState.profile = existing;
@@ -774,21 +778,20 @@ async function ensureProfile(user, preferredUsername) {
     return existing;
   }
 
+  console.log("ZER0CHAT: Creating profile...");
+
   const { data, error } = await supabaseClient
     .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        username
-      },
-      {
-        onConflict: "id"
-      }
-    )
+    .insert({
+      id: user.id,
+      username
+    })
     .select("id,username")
     .single();
 
-  if (error) throw error;
+  if (error) {
+    throw new Error("PROFILE CREATION FAILED: " + error.message);
+  }
 
   chatState.profile = data;
 
@@ -798,7 +801,6 @@ async function ensureProfile(user, preferredUsername) {
 
   return data;
 }
-
 // =====================================
 // CREATE ACCOUNT
 // =====================================
