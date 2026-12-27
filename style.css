@@ -296,3 +296,85 @@ body.no-animations *, body.no-animations *::before, body.no-animations *::after 
   .chat-auth-actions { flex-direction: column; }
   .chat-auth-actions button { width: 100%; }
 }
+
+/* =====================================
+   MACOS-STYLE ZER0GRAVITY DOCK
+===================================== */
+.sidebar { display: none !important; }
+.menu-btn { display: none !important; }
+.main-content { margin-left: 0 !important; padding-bottom: 145px; }
+.sidebar.closed ~ .main-content { margin-left: 0 !important; }
+.dock-zone {
+  position: fixed; z-index: 900; left: 0; right: 0; bottom: 0; height: 112px;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 12px 13px; pointer-events: auto;
+}
+.app-dock {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  max-width: min(96vw, 1050px); padding: 9px 11px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 22px;
+  background: rgba(10,19,34,.68); backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: 0 10px 38px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.08);
+  opacity: .22; transform: translateY(17px);
+  transition: opacity .28s ease, transform .28s ease;
+}
+.dock-zone:hover .app-dock, .dock-zone:focus-within .app-dock { opacity: 1; transform: translateY(0); }
+.dock-app {
+  position: relative; flex: 0 0 48px; width: 48px; height: 48px;
+  display: grid; place-items: center; border: 1px solid rgba(255,255,255,.07);
+  border-radius: 14px; color: white; background: rgba(255,255,255,.09);
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.dock-app span { font-size: 25px; line-height: 1; transition: transform .18s ease; }
+.dock-app:hover { transform: translateY(-10px) scale(1.18); background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.2); }
+.dock-app.active { background: color-mix(in srgb, var(--accent) 27%, rgba(255,255,255,.1)); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.dock-app.active::after { content: ""; position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.dock-divider { width: 1px; height: 34px; margin: 0 3px; background: rgba(255,255,255,.2); }
+.all-apps-button { background: rgba(54,168,255,.17); }
+.apps-overlay[hidden] { display: none !important; }
+.apps-overlay {
+  position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center;
+  padding: 20px; background: rgba(1,6,14,.7); backdrop-filter: blur(12px);
+}
+.apps-panel {
+  width: min(100%, 620px); max-height: min(80vh, 700px); overflow: auto;
+  padding: 25px; border: 1px solid rgba(255,255,255,.14); border-radius: 22px;
+  background: linear-gradient(145deg, rgba(19,34,55,.98), rgba(8,16,29,.98));
+  box-shadow: 0 28px 100px rgba(0,0,0,.55);
+}
+.apps-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
+.apps-panel-header .eyebrow { margin-bottom: 6px; }
+.apps-panel-header h2 { font-size: 25px; letter-spacing: -.6px; }
+.apps-close { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: rgba(255,255,255,.07); font-size: 23px; line-height: 1; }
+.apps-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.app-launcher-item { min-width: 0; min-height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 13px 7px; border: 1px solid var(--border); border-radius: 14px; color: var(--text); background: rgba(255,255,255,.045); transition: .18s ease; }
+.app-launcher-item:hover, .app-launcher-item:focus-visible { outline: none; transform: translateY(-3px); border-color: var(--accent); background: rgba(54,168,255,.12); }
+.app-launcher-item span { font-size: 30px; line-height: 1; }
+.app-launcher-item b { font-size: 11px; text-align: center; }
+body.apps-open { overflow: hidden; }
+@media (max-width: 850px) {
+  .app-dock { gap: 5px; padding: 8px; max-width: 98vw; }
+  .dock-app { flex-basis: 41px; width: 41px; height: 43px; border-radius: 12px; }
+  .dock-app span { font-size: 22px; }
+}
+@media (max-width: 620px) {
+  .dock-zone { height: 88px; padding-bottom: 9px; }
+  .app-dock { gap: 4px; padding: 7px; border-radius: 17px; }
+  .dock-app { flex-basis: 32px; width: 32px; height: 36px; border-radius: 10px; }
+  .dock-app span { font-size: 18px; }
+  .dock-divider { height: 26px; margin: 0 1px; }
+  .apps-panel { padding: 19px; }
+  .apps-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+  .app-launcher-item { min-height: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-dock, .dock-app, .app-launcher-item { transition: none; }
+}
+@media (max-width: 620px) {
+  .dock-app[data-page="favorites"],
+  .dock-app[data-page="recent"],
+  .dock-app[data-page="music"],
+  .dock-app[data-page="weather"],
+  .dock-app[data-page="news"] { display: none; }
+}
