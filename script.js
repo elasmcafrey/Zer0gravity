@@ -1,17 +1,39 @@
 const $ = id => document.getElementById(id);
 
+const on = (id, event, handler) => {
+  const element = $(id);
+  if (element) element.addEventListener(event, handler);
+  return element;
+};
+
+const setText = (id, value) => {
+  const element = $(id);
+  if (element) element.textContent = value;
+};
+
+const setDisabled = (id, value) => {
+  const element = $(id);
+  if (element) element.disabled = value;
+};
+
 // =====================================
 // SUPABASE CONNECTION
 // =====================================
 const SUPABASE_URL = "https://gfiwmixybteornxhorhz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sjNM6uMpg5jFXS9gNikn8Q_KvFgaFPX";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+let supabaseClient = null;
 
-console.log("ZER0CHAT: Supabase client initialized!");
+if (window.supabase?.createClient) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  console.log("ZER0CHAT: Supabase client initialized.");
+} else {
+  console.error("ZER0CHAT: Supabase library could not load.");
+}
 
 // =====================================
 // GAMES
@@ -29,11 +51,23 @@ const STORAGE_KEY = "zer0gravity-settings-v2";
 const FAVORITES_KEY = "zer0gravity-favorites-v2";
 const RECENT_KEY = "zer0gravity-recent-v2";
 
+const DEFAULT_SETTINGS = {
+  accent: "#36a8ff",
+  background: "default",
+  particleCount: 65,
+  particleSpeed: 3,
+  glow: true,
+  compact: false,
+  animations: true,
+  greeting: "Explore Beyond."
+};
+
 function getSaved(key, fallback) {
   try {
     const value = localStorage.getItem(key);
     return value ? JSON.parse(value) : fallback;
-  } catch {
+  } catch (error) {
+    console.warn("Could not read saved data:", error);
     return fallback;
   }
 }
@@ -41,42 +75,111 @@ function getSaved(key, fallback) {
 function saveData(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch (error) {
-    console.warn("Could not save settings:", error);
+    console.warn("Could not save data:", error);
+    notify("Could not save changes. Check your browser storage.");
+    return false;
   }
 }
 
+function getValidSettings(saved) {
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+    return { ...DEFAULT_SETTINGS };
+  }
+
+  const validBackgrounds = [
+    "default",
+    "midnight",
+    "purple",
+    "black"
+  ];
+
+  return {
+    accent: /^#[0-9a-f]{6}$/i.test(saved.accent)
+      ? saved.accent
+      : DEFAULT_SETTINGS.accent,
+
+    background: validBackgrounds.includes(saved.background)
+      ? saved.background
+      : "default",
+
+    particleCount: Number.isFinite(Number(saved.particleCount))
+      ? Math.max(0, Math.min(200, Number(saved.particleCount)))
+      : DEFAULT_SETTINGS.particleCount,
+
+    particleSpeed: Number.isFinite(Number(saved.particleSpeed))
+      ? Math.max(0, Math.min(10, Number(saved.particleSpeed)))
+      : DEFAULT_SETTINGS.particleSpeed,
+
+    glow: typeof saved.glow === "boolean"
+      ? saved.glow
+      : DEFAULT_SETTINGS.glow,
+
+    compact: typeof saved.compact === "boolean"
+      ? saved.compact
+      : DEFAULT_SETTINGS.compact,
+
+    animations: typeof saved.animations === "boolean"
+      ? saved.animations
+      : DEFAULT_SETTINGS.animations,
+
+    greeting: typeof saved.greeting === "string"
+      ? saved.greeting.slice(0, 80)
+      : DEFAULT_SETTINGS.greeting
+  };
+}
+
+let settings = getValidSettings(
+  getSaved(STORAGE_KEY, DEFAULT_SETTINGS)
+);
+
+// =====================================
+// NOTIFICATIONS
+// =====================================
 function notify(message) {
   const toast = $("zg-toast");
   if (!toast) return;
 
-  toast.textContent = message;
+  toast.textContent = String(message);
   toast.classList.add("show");
 
   clearTimeout(notify.timer);
 
   notify.timer = setTimeout(() => {
     toast.classList.remove("show");
-  }, 2500);
+  }, 2800);
 }
 
 // =====================================
 // NAVIGATION
 // =====================================
 function showPage(name) {
+  const target = $("page-" + name);
+
+  if (!target) {
+    console.warn("Page not found:", name);
+    return;
+  }
+
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
   });
 
-  const target = $("page-" + name);
-  if (target) target.classList.add("active");
+  target.classList.add("active");
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
   });
 
   document.querySelectorAll(".dock-app[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
   });
 
   if (name === "favorites") renderFavorites();
@@ -86,10 +189,11 @@ function showPage(name) {
     refreshChatLists();
   }
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  // Reset the actual page scroll container.
+  target.scrollTop = 0;
+
+  const main = document.querySelector("main");
+  if (main) main.scrollTop = 0;
 }
 
 document.querySelectorAll(".nav-btn, .dock-app[data-page]").forEach(button => {
@@ -116,6 +220,7 @@ function openAppsLauncher() {
 
   appsOverlay.hidden = false;
   document.body.classList.add("apps-open");
+
   appsCloseButton?.focus();
 }
 
@@ -124,6 +229,7 @@ function closeAppsLauncher() {
 
   appsOverlay.hidden = true;
   document.body.classList.remove("apps-open");
+
   allAppsButton?.focus();
 }
 
@@ -146,8 +252,14 @@ document.querySelectorAll("[data-launch-page]").forEach(button => {
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && appsOverlay && !appsOverlay.hidden) {
-    closeAppsLauncher();
+  if (event.key === "Escape") {
+    if (appsOverlay && !appsOverlay.hidden) {
+      closeAppsLauncher();
+    }
+
+    if ($("chat-modal") && !$("chat-modal").hidden) {
+      closeChatModal();
+    }
   }
 });
 
@@ -155,11 +267,13 @@ document.addEventListener("keydown", event => {
 // GAME LIBRARY
 // =====================================
 function getFavorites() {
-  return getSaved(FAVORITES_KEY, []);
+  const saved = getSaved(FAVORITES_KEY, []);
+  return Array.isArray(saved) ? saved : [];
 }
 
 function getRecent() {
-  return getSaved(RECENT_KEY, []);
+  const saved = getSaved(RECENT_KEY, []);
+  return Array.isArray(saved) ? saved : [];
 }
 
 function isFavorite(name) {
@@ -171,7 +285,7 @@ function toggleFavorite(name) {
 
   if (favorites.includes(name)) {
     favorites = favorites.filter(item => item !== name);
-    notify("Removed from favorites");
+    notify("Removed from favorites.");
   } else {
     favorites.push(name);
     notify("Added to favorites!");
@@ -200,24 +314,28 @@ function gameCard(game) {
 
   return `
     <article class="game-card">
-      <div class="game-art">${game.icon}</div>
+      <div class="game-art">${escapeHTML(game.icon)}</div>
 
       <div class="game-info">
-        <h3>${game.name}</h3>
+        <h3>${escapeHTML(game.name)}</h3>
 
         <p>
-          ${game.category.charAt(0).toUpperCase() + game.category.slice(1)}
+          ${escapeHTML(
+            game.category.charAt(0).toUpperCase() +
+            game.category.slice(1)
+          )}
         </p>
 
         <div class="game-bottom">
-          <button class="play-btn" data-play="${game.name}">
+          <button class="play-btn" data-play="${escapeHTML(game.name)}">
             PLAY ↗
           </button>
 
           <button
             class="favorite-btn ${saved ? "saved" : ""}"
-            data-fav="${game.name}"
-            aria-label="Toggle favorite"
+            data-fav="${escapeHTML(game.name)}"
+            aria-label="${saved ? "Remove from" : "Add to"} favorites"
+            aria-pressed="${saved}"
           >
             ${saved ? "★" : "☆"}
           </button>
@@ -247,18 +365,31 @@ function renderGrid(elementId, list) {
 }
 
 function renderGames() {
-  const search = $("game-search").value.toLowerCase().trim();
-  const category = $("game-category").value;
+  const searchElement = $("game-search");
+  const categoryElement = $("game-category");
 
-  const filtered = games.filter(game =>
-    game.name.toLowerCase().includes(search) &&
-    (category === "all" || game.category === category)
-  );
+  const search = searchElement
+    ? searchElement.value.toLowerCase().trim()
+    : "";
+
+  const category = categoryElement
+    ? categoryElement.value
+    : "all";
+
+  const filtered = games.filter(game => {
+    const matchesSearch = game.name.toLowerCase().includes(search);
+    const matchesCategory =
+      category === "all" || game.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
 
   renderGrid("games-grid", filtered);
 
-  $("game-count").textContent =
-    `${filtered.length} games available`;
+  setText(
+    "game-count",
+    `${filtered.length} games available`
+  );
 }
 
 function renderFavorites() {
@@ -268,8 +399,10 @@ function renderFavorites() {
 
   renderGrid("favorites-grid", list);
 
-  $("favorites-empty").style.display =
-    list.length ? "none" : "block";
+  const empty = $("favorites-empty");
+  if (empty) {
+    empty.style.display = list.length ? "none" : "block";
+  }
 }
 
 function renderRecent() {
@@ -279,8 +412,10 @@ function renderRecent() {
 
   renderGrid("recent-grid", list);
 
-  $("recent-empty").style.display =
-    list.length ? "none" : "block";
+  const empty = $("recent-empty");
+  if (empty) {
+    empty.style.display = list.length ? "none" : "block";
+  }
 }
 
 function renderHomeRecent() {
@@ -296,27 +431,46 @@ function openGame(name) {
   const game = games.find(item => item.name === name);
   if (!game) return;
 
-  $("player-title").textContent = game.name;
-  $("game-frame").src = game.url;
+  const title = $("player-title");
+  const frame = $("game-frame");
 
-  $("game-open").onclick = () => {
-    window.open(game.url, "_blank", "noopener");
-  };
+  if (!frame) {
+    notify("The game player is unavailable.");
+    return;
+  }
 
-  $("game-fullscreen").onclick = () => {
-    const frame = $("game-frame");
+  if (title) title.textContent = game.name;
 
-    if (frame.requestFullscreen) {
-      frame.requestFullscreen();
-    }
-  };
+  frame.src = game.url;
+
+  const openButton = $("game-open");
+  if (openButton) {
+    openButton.onclick = () => {
+      window.open(game.url, "_blank", "noopener,noreferrer");
+    };
+  }
+
+  const fullscreenButton = $("game-fullscreen");
+  if (fullscreenButton) {
+    fullscreenButton.onclick = async () => {
+      try {
+        if (frame.requestFullscreen) {
+          await frame.requestFullscreen();
+        } else {
+          notify("Fullscreen is not supported here.");
+        }
+      } catch (error) {
+        notify("Could not enter fullscreen.");
+      }
+    };
+  }
 
   addRecent(name);
   showPage("player");
 }
 
-$("game-search").addEventListener("input", renderGames);
-$("game-category").addEventListener("change", renderGames);
+on("game-search", "input", renderGames);
+on("game-category", "change", renderGames);
 
 // =====================================
 // BROWSER
@@ -324,11 +478,11 @@ $("game-category").addEventListener("change", renderGames);
 let currentBrowserUrl = "";
 
 function openBrowserUrl(value) {
-  let url = value.trim();
+  let url = String(value || "").trim();
   if (!url) return;
 
   if (!/^https?:\/\//i.test(url)) {
-    url = url.includes(".") && !url.includes(" ")
+    url = url.includes(".") && !/\s/.test(url)
       ? "https://" + url
       : "https://www.google.com/search?q=" + encodeURIComponent(url);
   }
@@ -340,6 +494,8 @@ function openBrowserUrl(value) {
       notify("That address is not supported.");
       return;
     }
+
+    url = parsed.href;
   } catch {
     notify("Please enter a valid website or search.");
     return;
@@ -347,14 +503,23 @@ function openBrowserUrl(value) {
 
   currentBrowserUrl = url;
 
-  $("browser-url").value = url;
-  $("browser-label").textContent = url;
-  $("browser-frame").src = url;
+  const address = $("browser-url");
+  const label = $("browser-label");
+  const frame = $("browser-frame");
+
+  if (address) address.value = url;
+  if (label) label.textContent = url;
+
+  if (frame) {
+    frame.src = url;
+  } else {
+    notify("The browser frame is unavailable.");
+  }
 }
 
-$("browser-form").addEventListener("submit", event => {
+on("browser-form", "submit", event => {
   event.preventDefault();
-  openBrowserUrl($("browser-url").value);
+  openBrowserUrl($("browser-url")?.value);
 });
 
 document.querySelectorAll("[data-url]").forEach(button => {
@@ -363,9 +528,13 @@ document.querySelectorAll("[data-url]").forEach(button => {
   });
 });
 
-$("browser-open").addEventListener("click", () => {
+on("browser-open", "click", () => {
   if (currentBrowserUrl) {
-    window.open(currentBrowserUrl, "_blank", "noopener");
+    window.open(
+      currentBrowserUrl,
+      "_blank",
+      "noopener,noreferrer"
+    );
   } else {
     notify("Enter a website first.");
   }
@@ -374,17 +543,6 @@ $("browser-open").addEventListener("click", () => {
 // =====================================
 // SETTINGS
 // =====================================
-let settings = getSaved(STORAGE_KEY, {
-  accent: "#36a8ff",
-  background: "default",
-  particleCount: 65,
-  particleSpeed: 3,
-  glow: true,
-  compact: false,
-  animations: true,
-  greeting: "Explore Beyond."
-});
-
 function applySettings() {
   document.documentElement.style.setProperty(
     "--accent",
@@ -416,20 +574,31 @@ function applySettings() {
     document.body.classList.add("no-animations");
   }
 
-  $("background-select").value = settings.background;
+  const background = $("background-select");
+  if (background) background.value = settings.background;
 
-  $("particle-count").value = settings.particleCount;
-  $("particle-speed").value = settings.particleSpeed;
+  const particleCount = $("particle-count");
+  if (particleCount) particleCount.value = settings.particleCount;
 
-  $("particle-count-value").textContent = settings.particleCount;
-  $("particle-speed-value").textContent = settings.particleSpeed;
+  const particleSpeed = $("particle-speed");
+  if (particleSpeed) particleSpeed.value = settings.particleSpeed;
 
-  $("glow-toggle").checked = settings.glow;
-  $("compact-toggle").checked = settings.compact;
-  $("animation-toggle").checked = settings.animations;
+  setText("particle-count-value", settings.particleCount);
+  setText("particle-speed-value", settings.particleSpeed);
 
-  $("greeting-input").value = settings.greeting;
-  $("greeting").textContent = settings.greeting;
+  const glow = $("glow-toggle");
+  if (glow) glow.checked = settings.glow;
+
+  const compact = $("compact-toggle");
+  if (compact) compact.checked = settings.compact;
+
+  const animation = $("animation-toggle");
+  if (animation) animation.checked = settings.animations;
+
+  const greetingInput = $("greeting-input");
+  if (greetingInput) greetingInput.value = settings.greeting;
+
+  setText("greeting", settings.greeting);
 
   document.querySelectorAll(".color-dot").forEach(dot => {
     dot.classList.toggle(
@@ -448,69 +617,77 @@ function saveSettings() {
 
 document.querySelectorAll(".color-dot").forEach(button => {
   button.addEventListener("click", () => {
-    settings.accent = button.dataset.color;
+    const color = button.dataset.color;
+
+    if (!/^#[0-9a-f]{6}$/i.test(color || "")) return;
+
+    settings.accent = color;
     saveSettings();
   });
 });
 
-$("background-select").addEventListener("change", event => {
+on("background-select", "change", event => {
+  const allowed = ["default", "midnight", "purple", "black"];
+
+  if (!allowed.includes(event.target.value)) return;
+
   settings.background = event.target.value;
   saveSettings();
 });
 
-$("particle-count").addEventListener("input", event => {
-  settings.particleCount = Number(event.target.value);
+on("particle-count", "input", event => {
+  settings.particleCount = Math.max(
+    0,
+    Math.min(200, Number(event.target.value) || 0)
+  );
 
-  $("particle-count-value").textContent =
-    settings.particleCount;
+  setText("particle-count-value", settings.particleCount);
 
   updateParticleCount();
   saveData(STORAGE_KEY, settings);
 });
 
-$("particle-speed").addEventListener("input", event => {
-  settings.particleSpeed = Number(event.target.value);
+on("particle-speed", "input", event => {
+  settings.particleSpeed = Math.max(
+    0,
+    Math.min(10, Number(event.target.value) || 0)
+  );
 
-  $("particle-speed-value").textContent =
-    settings.particleSpeed;
-
+  setText("particle-speed-value", settings.particleSpeed);
   saveData(STORAGE_KEY, settings);
 });
 
-$("glow-toggle").addEventListener("change", event => {
+on("glow-toggle", "change", event => {
   settings.glow = event.target.checked;
   saveSettings();
 });
 
-$("compact-toggle").addEventListener("change", event => {
+on("compact-toggle", "change", event => {
   settings.compact = event.target.checked;
   saveSettings();
 });
 
-$("animation-toggle").addEventListener("change", event => {
+on("animation-toggle", "change", event => {
   settings.animations = event.target.checked;
   saveSettings();
+
+  if (!settings.animations) {
+    const greeting = $("greeting");
+    if (greeting) greeting.classList.remove("typing");
+  }
 });
 
-$("greeting-save").addEventListener("click", () => {
+on("greeting-save", "click", () => {
   settings.greeting =
-    $("greeting-input").value.trim() || "Explore Beyond.";
+    $("greeting-input")?.value.trim().slice(0, 80) ||
+    DEFAULT_SETTINGS.greeting;
 
   saveSettings();
   notify("Greeting updated!");
 });
 
-$("reset-settings").addEventListener("click", () => {
-  settings = {
-    accent: "#36a8ff",
-    background: "default",
-    particleCount: 65,
-    particleSpeed: 3,
-    glow: true,
-    compact: false,
-    animations: true,
-    greeting: "Explore Beyond."
-  };
+on("reset-settings", "click", () => {
+  settings = { ...DEFAULT_SETTINGS };
 
   saveSettings();
   notify("Settings reset!");
@@ -520,14 +697,20 @@ $("reset-settings").addEventListener("click", () => {
 // PARTICLES
 // =====================================
 const canvas = $("particles");
-const ctx = canvas.getContext("2d");
+const ctx = canvas?.getContext("2d") || null;
 
 let particleArray = [];
 let canvasWidth = 0;
 let canvasHeight = 0;
 let animationFrame = null;
 
+const reducedMotion = window.matchMedia?.(
+  "(prefers-reduced-motion: reduce)"
+);
+
 function resizeCanvas() {
+  if (!canvas || !ctx) return;
+
   canvasWidth = window.innerWidth;
   canvasHeight = window.innerHeight;
 
@@ -556,7 +739,10 @@ function createParticle() {
 }
 
 function updateParticleCount() {
-  const wanted = Number(settings.particleCount) || 65;
+  const wanted = Math.max(
+    0,
+    Math.min(200, Number(settings.particleCount) || 0)
+  );
 
   while (particleArray.length < wanted) {
     particleArray.push(createParticle());
@@ -567,10 +753,43 @@ function updateParticleCount() {
   }
 }
 
-function animateParticles() {
+function drawParticles() {
+  if (!ctx) return;
+
   ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-  const speed = (Number(settings.particleSpeed) || 3) * 0.35;
+  for (const particle of particleArray) {
+    ctx.beginPath();
+
+    ctx.arc(
+      particle.x,
+      particle.y,
+      particle.radius,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = `rgba(87,180,255,${particle.alpha})`;
+    ctx.fill();
+  }
+}
+
+function animateParticles() {
+  if (!ctx || !canvas) return;
+
+  if (
+    document.hidden ||
+    !settings.animations ||
+    reducedMotion?.matches
+  ) {
+    drawParticles();
+    animationFrame = null;
+    return;
+  }
+
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+  const speed = (Number(settings.particleSpeed) || 0) * 0.35;
 
   for (const particle of particleArray) {
     particle.x += particle.vx * speed;
@@ -582,7 +801,6 @@ function animateParticles() {
     if (particle.y > canvasHeight) particle.y = 0;
 
     ctx.beginPath();
-
     ctx.arc(
       particle.x,
       particle.y,
@@ -598,16 +816,51 @@ function animateParticles() {
   animationFrame = requestAnimationFrame(animateParticles);
 }
 
+function restartParticleAnimation() {
+  if (animationFrame) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  if (
+    settings.animations &&
+    !reducedMotion?.matches &&
+    !document.hidden
+  ) {
+    animateParticles();
+  } else {
+    drawParticles();
+  }
+}
+
 window.addEventListener("resize", resizeCanvas);
+
+document.addEventListener("visibilitychange", () => {
+  restartParticleAnimation();
+});
+
+reducedMotion?.addEventListener?.("change", restartParticleAnimation);
 
 // =====================================
 // MUSIC PLAYER
 // =====================================
 let currentAudioUrl = null;
 
-$("music-file").addEventListener("change", event => {
-  const file = event.target.files[0];
+on("music-file", "change", event => {
+  const file = event.target.files?.[0];
   if (!file) return;
+
+  if (!file.type.startsWith("audio/")) {
+    notify("Please choose a valid audio file.");
+    event.target.value = "";
+    return;
+  }
+
+  const audio = $("music-audio");
+  if (!audio) {
+    notify("The music player is unavailable.");
+    return;
+  }
 
   if (currentAudioUrl) {
     URL.revokeObjectURL(currentAudioUrl);
@@ -615,14 +868,25 @@ $("music-file").addEventListener("change", event => {
 
   currentAudioUrl = URL.createObjectURL(file);
 
-  $("music-audio").src = currentAudioUrl;
-  $("track-name").textContent = file.name;
-  $("music-status").textContent = "Your selected track is ready.";
-  $("album-art").textContent = "♫";
+  audio.src = currentAudioUrl;
 
-  $("music-audio").load();
+  setText("track-name", file.name);
+  setText("music-status", "Your selected track is ready.");
+  setText("album-art", "♫");
 
+  audio.load();
   notify("Music loaded!");
+});
+
+on("music-audio", "error", () => {
+  setText("music-status", "This audio file could not be played.");
+  notify("Unable to play this audio file.");
+});
+
+window.addEventListener("beforeunload", () => {
+  if (currentAudioUrl) {
+    URL.revokeObjectURL(currentAudioUrl);
+  }
 });
 
 // =====================================
@@ -641,14 +905,20 @@ function weatherDescription(code) {
   return ["🌡️", "Current conditions"];
 }
 
+let weatherRequestId = 0;
+
 async function loadWeather(city) {
-  if (!city.trim()) {
+  city = String(city || "").trim();
+
+  if (!city) {
     notify("Enter a city first.");
     return;
   }
 
-  $("weather-place").textContent = "Loading...";
-  $("weather-description").textContent = "Getting current weather...";
+  const requestId = ++weatherRequestId;
+
+  setText("weather-place", "Loading...");
+  setText("weather-description", "Getting current weather...");
 
   try {
     const geoResponse = await fetch(
@@ -660,7 +930,10 @@ async function loadWeather(city) {
     }
 
     const geoData = await geoResponse.json();
-    const place = geoData.results && geoData.results[0];
+
+    if (requestId !== weatherRequestId) return;
+
+    const place = geoData.results?.[0];
 
     if (!place) {
       throw new Error("City not found. Try another spelling.");
@@ -674,47 +947,74 @@ async function loadWeather(city) {
       throw new Error("Weather service unavailable.");
     }
 
-    const current = (await weatherResponse.json()).current;
+    const weatherData = await weatherResponse.json();
+
+    if (requestId !== weatherRequestId) return;
+
+    const current = weatherData.current;
+
+    if (!current) {
+      throw new Error("Weather data was unavailable.");
+    }
 
     const [icon, description] =
       weatherDescription(current.weather_code);
 
-    $("weather-icon").textContent = icon;
-    $("weather-temp").textContent =
-      Math.round(current.temperature_2m) + "°F";
+    setText("weather-icon", icon);
 
-    $("weather-place").textContent =
-      `${place.name}, ${place.admin1 || place.country || ""}`;
+    setText(
+      "weather-temp",
+      Math.round(current.temperature_2m) + "°F"
+    );
 
-    $("weather-description").textContent = description;
+    setText(
+      "weather-place",
+      `${place.name}, ${place.admin1 || place.country || ""}`
+    );
 
-    $("weather-wind").textContent =
-      Math.round(current.wind_speed_10m) + " mph";
+    setText("weather-description", description);
 
-    $("weather-humidity").textContent =
-      current.relative_humidity_2m + "%";
+    setText(
+      "weather-wind",
+      Math.round(current.wind_speed_10m) + " mph"
+    );
 
-    $("weather-updated").textContent =
-      "Updated: " + current.time.replace("T", " ");
+    setText(
+      "weather-humidity",
+      current.relative_humidity_2m + "%"
+    );
+
+    setText(
+      "weather-updated",
+      "Updated: " + current.time.replace("T", " ")
+    );
 
   } catch (error) {
-    $("weather-place").textContent = "Weather unavailable";
-    $("weather-description").textContent = error.message;
+    if (requestId !== weatherRequestId) return;
 
-    notify(error.message);
+    setText("weather-place", "Weather unavailable");
+    setText(
+      "weather-description",
+      error.message || "Something went wrong."
+    );
+
+    notify(error.message || "Could not load weather.");
   }
 }
 
-$("weather-form").addEventListener("submit", event => {
+on("weather-form", "submit", event => {
   event.preventDefault();
-  loadWeather($("weather-city").value);
+  loadWeather($("weather-city")?.value);
 });
 
 // =====================================
 // CLOCK
 // =====================================
 function updateClock() {
-  $("clock").textContent = new Date().toLocaleTimeString([], {
+  const clock = $("clock");
+  if (!clock) return;
+
+  clock.textContent = new Date().toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit"
   });
@@ -729,8 +1029,21 @@ const chatState = {
   current: null,
   messagesChannel: null,
   authBusy: false,
-  modalKind: "group"
+  messageBusy: false,
+  modalBusy: false,
+  modalKind: "group",
+  selectionVersion: 0,
+  messageRequestVersion: 0
 };
+
+function chatReady() {
+  if (!supabaseClient) {
+    notify("ZER0CHAT could not connect. Please refresh the page.");
+    return false;
+  }
+
+  return true;
+}
 
 function setStatus(elementId, message, type = "") {
   const el = $(elementId);
@@ -759,24 +1072,24 @@ function chatInitial(value) {
 }
 
 function setChatSignedIn(isSignedIn) {
-  $("chat-auth").hidden = isSignedIn;
-  $("chat-layout").hidden = !isSignedIn;
+  const auth = $("chat-auth");
+  const layout = $("chat-layout");
+
+  if (auth) auth.hidden = isSignedIn;
+  if (layout) layout.hidden = !isSignedIn;
 }
 
-// =====================================
-// USERNAME LOGIN SYSTEM
-// =====================================
-
-// Supabase Auth uses an internal email format.
-// Users only enter their username on the website.
 function usernameToAuthEmail(username) {
-  return username.trim().toLowerCase() + "@zer0chat.example.com";
+  return username.trim().toLowerCase() +
+    "@zer0chat.example.com";
 }
 
 // =====================================
 // PROFILE
 // =====================================
 async function ensureProfile(user, preferredUsername) {
+  if (!chatReady()) throw new Error("Chat is unavailable.");
+
   const metadataName = user.user_metadata?.username;
 
   let username = String(
@@ -794,8 +1107,6 @@ async function ensureProfile(user, preferredUsername) {
     username = "member" + user.id.slice(0, 5);
   }
 
-  console.log("ZER0CHAT: Checking profile...", user.id);
-
   const { data: existing, error: readError } =
     await supabaseClient
       .from("profiles")
@@ -804,52 +1115,58 @@ async function ensureProfile(user, preferredUsername) {
       .maybeSingle();
 
   if (readError) {
-    throw new Error("PROFILE LOOKUP FAILED: " + readError.message);
+    throw new Error("Profile lookup failed: " + readError.message);
   }
 
-  if (existing) {
-    chatState.profile = existing;
+  let profile = existing;
 
-    $("chat-my-name").textContent = existing.username;
-    $("chat-my-avatar").textContent =
-      chatInitial(existing.username);
+  if (!profile) {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .insert({
+        id: user.id,
+        username
+      })
+      .select("id,username")
+      .single();
 
-    return existing;
+    if (error) {
+      // Another request may have created the profile first.
+      const retry = await supabaseClient
+        .from("profiles")
+        .select("id,username")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (retry.error || !retry.data) {
+        throw new Error(
+          "Profile creation failed: " + error.message
+        );
+      }
+
+      profile = retry.data;
+    } else {
+      profile = data;
+    }
   }
 
-  console.log("ZER0CHAT: Creating profile...");
+  chatState.profile = profile;
 
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .insert({
-      id: user.id,
-      username
-    })
-    .select("id,username")
-    .single();
+  setText("chat-my-name", profile.username);
+  setText("chat-my-avatar", chatInitial(profile.username));
 
-  if (error) {
-    throw new Error("PROFILE CREATION FAILED: " + error.message);
-  }
-
-  chatState.profile = data;
-
-  $("chat-my-name").textContent = data.username;
-  $("chat-my-avatar").textContent =
-    chatInitial(data.username);
-
-  return data;
+  return profile;
 }
 
 // =====================================
 // CREATE ACCOUNT
 // =====================================
 async function chatSignUp() {
-  if (chatState.authBusy) return;
+  if (chatState.authBusy || !chatReady()) return;
 
-  const username = $("chat-username").value.trim();
+  const username = $("chat-username")?.value.trim() || "";
   const normalizedUsername = username.toLowerCase();
-  const password = $("chat-password").value;
+  const password = $("chat-password")?.value || "";
 
   if (
     username.length < 3 ||
@@ -861,7 +1178,6 @@ async function chatSignUp() {
       "Username must be 3–24 characters and use letters, numbers, _ or -.",
       "error"
     );
-
     return;
   }
 
@@ -871,20 +1187,16 @@ async function chatSignUp() {
       "Your password must contain at least 6 characters.",
       "error"
     );
-
     return;
   }
 
   chatState.authBusy = true;
-  $("chat-signup").disabled = true;
+  setDisabled("chat-signup", true);
+  setDisabled("chat-login", true);
 
-  setStatus(
-    "chat-auth-status",
-    "Checking username..."
-  );
+  setStatus("chat-auth-status", "Checking username...");
 
   try {
-    // Check whether the username already exists.
     const { data: usernameTaken, error: checkError } =
       await supabaseClient.rpc("username_is_taken", {
         check_username: normalizedUsername
@@ -896,19 +1208,12 @@ async function chatSignUp() {
       throw new Error("That username is already taken. Choose another one.");
     }
 
-    const authEmail =
-      usernameToAuthEmail(normalizedUsername);
-
-    setStatus(
-      "chat-auth-status",
-      "Creating your account..."
-    );
+    setStatus("chat-auth-status", "Creating your account...");
 
     const { data, error } =
       await supabaseClient.auth.signUp({
-        email: authEmail,
+        email: usernameToAuthEmail(normalizedUsername),
         password,
-
         options: {
           data: {
             username: normalizedUsername
@@ -918,31 +1223,28 @@ async function chatSignUp() {
 
     if (error) throw error;
 
-    if (data.user && data.session) {
-      chatState.user = data.user;
-
-      await ensureProfile(
-        data.user,
-        normalizedUsername
-      );
-
-      setChatSignedIn(true);
-
-      await initializeChat();
-
-      setStatus("chat-auth-status", "");
-
-      notify("Welcome to ZER0CHAT!");
-
-    } else {
+    if (!data.user || !data.session) {
       setStatus(
         "chat-auth-status",
-        "Account created, but no session was returned. Check that Confirm email is OFF in Supabase.",
+        "Account created, but no session was returned. Check whether email confirmation is enabled in Supabase.",
         "error"
       );
+      return;
     }
 
+    chatState.user = data.user;
+
+    await ensureProfile(data.user, normalizedUsername);
+
+    setChatSignedIn(true);
+    await initializeChat();
+
+    setStatus("chat-auth-status", "");
+    notify("Welcome to ZER0CHAT!");
+
   } catch (error) {
+    console.error("ZER0CHAT signup error:", error);
+
     setStatus(
       "chat-auth-status",
       error.message || "Could not create account.",
@@ -951,7 +1253,8 @@ async function chatSignUp() {
 
   } finally {
     chatState.authBusy = false;
-    $("chat-signup").disabled = false;
+    setDisabled("chat-signup", false);
+    setDisabled("chat-login", false);
   }
 }
 
@@ -959,50 +1262,35 @@ async function chatSignUp() {
 // SIGN IN
 // =====================================
 async function chatSignIn() {
-  if (chatState.authBusy) return;
+  if (chatState.authBusy || !chatReady()) return;
 
-  const username = $("chat-username").value.trim();
-  const password = $("chat-password").value;
+  const username = $("chat-username")?.value.trim() || "";
+  const password = $("chat-password")?.value || "";
 
   if (
     username.length < 3 ||
     username.length > 24 ||
     !/^[a-zA-Z0-9_-]+$/.test(username)
   ) {
-    setStatus(
-      "chat-auth-status",
-      "Enter a valid username.",
-      "error"
-    );
-
+    setStatus("chat-auth-status", "Enter a valid username.", "error");
     return;
   }
 
   if (!password) {
-    setStatus(
-      "chat-auth-status",
-      "Enter your password.",
-      "error"
-    );
-
+    setStatus("chat-auth-status", "Enter your password.", "error");
     return;
   }
 
   chatState.authBusy = true;
-  $("chat-login").disabled = true;
+  setDisabled("chat-login", true);
+  setDisabled("chat-signup", true);
 
-  setStatus(
-    "chat-auth-status",
-    "Signing in..."
-  );
+  setStatus("chat-auth-status", "Signing in...");
 
   try {
-    const authEmail =
-      usernameToAuthEmail(username);
-
     const { data, error } =
       await supabaseClient.auth.signInWithPassword({
-        email: authEmail,
+        email: usernameToAuthEmail(username),
         password
       });
 
@@ -1013,14 +1301,14 @@ async function chatSignIn() {
     await ensureProfile(data.user);
 
     setChatSignedIn(true);
-
     await initializeChat();
 
     setStatus("chat-auth-status", "");
-
     notify("Signed in!");
 
   } catch (error) {
+    console.error("ZER0CHAT sign-in error:", error);
+
     setStatus(
       "chat-auth-status",
       error.message || "Could not sign in.",
@@ -1029,7 +1317,8 @@ async function chatSignIn() {
 
   } finally {
     chatState.authBusy = false;
-    $("chat-login").disabled = false;
+    setDisabled("chat-login", false);
+    setDisabled("chat-signup", false);
   }
 }
 
@@ -1037,41 +1326,52 @@ async function chatSignIn() {
 // SIGN OUT
 // =====================================
 async function chatSignOut() {
-  await removeMessageSubscription();
+  if (!chatReady()) return;
 
-  const { error } = await supabaseClient.auth.signOut();
+  try {
+    await removeMessageSubscription();
 
-  if (error) {
-    notify(error.message);
-    return;
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) throw error;
+
+    chatState.user = null;
+    chatState.profile = null;
+    chatState.current = null;
+    chatState.selectionVersion++;
+    chatState.messageRequestVersion++;
+
+    setChatSignedIn(false);
+
+    const messages = $("chat-messages");
+
+    if (messages) {
+      messages.innerHTML = `
+        <div class="chat-empty-state">
+          <div>✦</div>
+          <h3>Signed out</h3>
+          <p>Sign in again to return to the community.</p>
+        </div>
+      `;
+    }
+
+    notify("Signed out.");
+
+  } catch (error) {
+    notify("Could not sign out: " + error.message);
   }
-
-  chatState.user = null;
-  chatState.profile = null;
-  chatState.current = null;
-
-  setChatSignedIn(false);
-
-  $("chat-messages").innerHTML = `
-    <div class="chat-empty-state">
-      <div>✦</div>
-      <h3>Signed out</h3>
-      <p>Sign in again to return to the community.</p>
-    </div>
-  `;
-
-  notify("Signed out.");
 }
 
 // =====================================
 // AUTH BUTTONS
 // =====================================
-$("chat-signup").addEventListener("click", chatSignUp);
-$("chat-login").addEventListener("click", chatSignIn);
-$("chat-logout").addEventListener("click", chatSignOut);
+on("chat-signup", "click", chatSignUp);
+on("chat-login", "click", chatSignIn);
+on("chat-logout", "click", chatSignOut);
 
-$("chat-password").addEventListener("keydown", event => {
+on("chat-password", "keydown", event => {
   if (event.key === "Enter") {
+    event.preventDefault();
     chatSignIn();
   }
 });
@@ -1080,45 +1380,49 @@ $("chat-password").addEventListener("keydown", event => {
 // INITIALIZE CHAT
 // =====================================
 async function initializeChat() {
+  if (!chatReady() || !chatState.user) return;
+
   setChatSignedIn(true);
 
-  await refreshChatLists();
+  try {
+    await refreshChatLists();
 
-  const { data: channels, error } =
-    await supabaseClient
-      .from("conversations")
-      .select("id,name,kind,created_by,created_at")
-      .eq("kind", "channel")
-      .order("created_at", { ascending: true });
+    const { data: channels, error } =
+      await supabaseClient
+        .from("conversations")
+        .select("id,name,kind,created_by,created_at")
+        .eq("kind", "channel")
+        .order("created_at", { ascending: true });
 
-  if (error) {
-    showChatError(
-      "Could not load channels: " + error.message
-    );
+    if (error) throw error;
 
-    return;
-  }
+    if (channels?.length) {
+      renderChatList("chat-channel-list", channels, "channel");
 
-  if (channels && channels.length) {
-    renderChatList(
-      "chat-channel-list",
-      channels,
-      "channel"
-    );
+      const currentStillExists = channels.some(
+        channel => channel.id === chatState.current?.id
+      );
 
-    if (
-      !chatState.current ||
-      chatState.current.kind !== "channel"
-    ) {
-      await selectConversation(channels[0]);
+      if (!currentStillExists) {
+        await selectConversation(channels[0]);
+      }
+    } else {
+      const list = $("chat-channel-list");
+
+      if (list) {
+        list.innerHTML = `
+          <p class="chat-muted">
+            No public channels found. Check that the general channel exists in Supabase.
+          </p>
+        `;
+      }
+
+      chatState.current = null;
     }
 
-  } else {
-    $("chat-channel-list").innerHTML = `
-      <p class="chat-muted">
-        No public channels found. Check that the general channel exists in Supabase.
-      </p>
-    `;
+  } catch (error) {
+    console.error("Chat initialization error:", error);
+    showChatError("Could not initialize chat: " + error.message);
   }
 }
 
@@ -1126,33 +1430,39 @@ async function initializeChat() {
 // REFRESH CHAT LISTS
 // =====================================
 async function refreshChatLists() {
-  if (!chatState.user) return;
+  if (!chatReady() || !chatState.user) return;
+
+  const userId = chatState.user.id;
 
   const { data: memberships, error: memberError } =
     await supabaseClient
       .from("conversation_members")
       .select("conversation_id,user_id,role")
-      .eq("user_id", chatState.user.id);
+      .eq("user_id", userId);
 
   if (memberError) {
-    console.warn(
-      "Could not load memberships:",
-      memberError.message
-    );
-
+    console.warn("Could not load memberships:", memberError.message);
+    notify("Could not refresh your conversation list.");
     return;
   }
 
-  const ids = (memberships || []).map(
-    row => row.conversation_id
-  );
+  if (chatState.user?.id !== userId) return;
+
+  const ids = (memberships || []).map(row => row.conversation_id);
 
   if (!ids.length) {
-    $("chat-private-list").innerHTML =
-      `<p class="chat-muted">No private groups yet.</p>`;
+    const privateList = $("chat-private-list");
+    const dmList = $("chat-dm-list");
 
-    $("chat-dm-list").innerHTML =
-      `<p class="chat-muted">No DMs yet.</p>`;
+    if (privateList) {
+      privateList.innerHTML =
+        `<p class="chat-muted">No private groups yet.</p>`;
+    }
+
+    if (dmList) {
+      dmList.innerHTML =
+        `<p class="chat-muted">No DMs yet.</p>`;
+    }
 
     return;
   }
@@ -1165,13 +1475,11 @@ async function refreshChatLists() {
       .order("created_at", { ascending: true });
 
   if (error) {
-    console.warn(
-      "Could not load conversations:",
-      error.message
-    );
-
+    console.warn("Could not load conversations:", error.message);
     return;
   }
+
+  if (chatState.user?.id !== userId) return;
 
   const groups = (conversations || []).filter(
     item => item.kind === "group"
@@ -1204,7 +1512,6 @@ function renderChatList(elementId, conversations, kind) {
         }
       </p>
     `;
-
     return;
   }
 
@@ -1220,6 +1527,7 @@ function renderChatList(elementId, conversations, kind) {
       <button
         class="chat-list-item${active}"
         data-conversation-id="${escapeHTML(item.id)}"
+        type="button"
       >
         <span class="chat-list-symbol">${symbol}</span>
         ${escapeHTML(
@@ -1247,101 +1555,166 @@ function renderChatList(elementId, conversations, kind) {
 // SELECT CONVERSATION
 // =====================================
 async function selectConversation(conversation) {
+  if (!conversation || !chatState.user) return;
+
+  const selectionId = ++chatState.selectionVersion;
+
   chatState.current = conversation;
+  chatState.messageRequestVersion++;
 
   const isChannel = conversation.kind === "channel";
   const isGroup = conversation.kind === "group";
 
-  $("chat-current-type").textContent =
+  setText(
+    "chat-current-type",
     isChannel
       ? "PUBLIC CHANNEL"
       : isGroup
         ? "PRIVATE GROUP"
-        : "DIRECT MESSAGE";
+        : "DIRECT MESSAGE"
+  );
 
-  $("chat-current-symbol").textContent =
-    isChannel ? "#" : isGroup ? "◆" : "@";
+  setText(
+    "chat-current-symbol",
+    isChannel ? "#" : isGroup ? "◆" : "@"
+  );
 
-  $("chat-current-name").textContent =
-    conversation.name || "Conversation";
+  setText(
+    "chat-current-name",
+    conversation.name || "Conversation"
+  );
 
-  $("chat-current-description").textContent =
+  setText(
+    "chat-current-description",
     isChannel
       ? "A public space for the community."
       : isGroup
         ? "Private space — visible only to group members."
-        : "A private direct conversation.";
+        : "A private direct conversation."
+  );
 
-  $("chat-message-input").placeholder =
-    "Message " +
-    (isChannel ? "#" : "") +
-    (conversation.name || "conversation") +
-    "...";
+  const input = $("chat-message-input");
 
-  $("chat-message-input").disabled = false;
-  $("chat-send").disabled = false;
+  if (input) {
+    input.placeholder =
+      "Message " +
+      (isChannel ? "#" : "") +
+      (conversation.name || "conversation") +
+      "...";
 
-  await loadMessages();
-  await subscribeToMessages();
+    input.disabled = false;
+  }
+
+  setDisabled("chat-send", false);
+
+  renderChatList(
+    "chat-channel-list",
+    getKnownChannels(),
+    "channel"
+  );
+
+  await loadMessages(selectionId);
+
+  if (selectionId !== chatState.selectionVersion) return;
+
+  await subscribeToMessages(selectionId);
+
+  if (selectionId !== chatState.selectionVersion) return;
 
   refreshChatLists();
+}
+
+// Cache the channel list after it is loaded.
+let knownChannels = [];
+
+function getKnownChannels() {
+  return knownChannels;
 }
 
 // =====================================
 // LOAD MESSAGES
 // =====================================
-async function loadMessages() {
-  if (!chatState.current) return;
+async function loadMessages(selectionId = chatState.selectionVersion) {
+  if (!chatState.current || !chatState.user) return;
 
-  $("chat-messages").innerHTML = `
-    <div class="chat-empty-state">
-      <div>…</div>
-      <h3>Loading messages</h3>
-      <p>Connecting to the conversation.</p>
-    </div>
-  `;
+  const conversationId = chatState.current.id;
+  const requestId = ++chatState.messageRequestVersion;
 
-  const { data, error } =
-    await supabaseClient
-      .from("messages")
-      .select("id,conversation_id,sender_id,content,created_at")
-      .eq("conversation_id", chatState.current.id)
-      .order("created_at", { ascending: true })
-      .limit(150);
+  const container = $("chat-messages");
 
-  if (error) {
-    showChatError(
-      "Could not load messages: " + error.message
+  if (container) {
+    container.innerHTML = `
+      <div class="chat-empty-state">
+        <div>…</div>
+        <h3>Loading messages</h3>
+        <p>Connecting to the conversation.</p>
+      </div>
+    `;
+  }
+
+  try {
+    const { data, error } =
+      await supabaseClient
+        .from("messages")
+        .select("id,conversation_id,sender_id,content,created_at")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true })
+        .limit(150);
+
+    if (error) throw error;
+
+    if (
+      requestId !== chatState.messageRequestVersion ||
+      selectionId !== chatState.selectionVersion ||
+      chatState.current?.id !== conversationId
+    ) {
+      return;
+    }
+
+    const senderIds = [
+      ...new Set((data || []).map(message => message.sender_id))
+    ];
+
+    let profiles = [];
+
+    if (senderIds.length) {
+      const result = await supabaseClient
+        .from("profiles")
+        .select("id,username")
+        .in("id", senderIds);
+
+      if (!result.error) {
+        profiles = result.data || [];
+      }
+    }
+
+    if (
+      requestId !== chatState.messageRequestVersion ||
+      selectionId !== chatState.selectionVersion ||
+      chatState.current?.id !== conversationId
+    ) {
+      return;
+    }
+
+    const names = new Map(
+      profiles.map(profile => [
+        profile.id,
+        profile.username
+      ])
     );
 
-    return;
-  }
+    renderMessages(data || [], names);
 
-  const senderIds = [
-    ...new Set((data || []).map(message => message.sender_id))
-  ];
-
-  let profiles = [];
-
-  if (senderIds.length) {
-    const result = await supabaseClient
-      .from("profiles")
-      .select("id,username")
-      .in("id", senderIds);
-
-    if (!result.error) {
-      profiles = result.data || [];
+  } catch (error) {
+    if (
+      requestId !== chatState.messageRequestVersion ||
+      selectionId !== chatState.selectionVersion
+    ) {
+      return;
     }
+
+    showChatError("Could not load messages: " + error.message);
   }
-
-  const names = new Map(
-    profiles.map(profile => [
-      profile.id,
-      profile.username
-    ])
-  );
-
-  renderMessages(data || [], names);
 }
 
 // =====================================
@@ -1349,6 +1722,7 @@ async function loadMessages() {
 // =====================================
 function renderMessages(messages, names = new Map()) {
   const container = $("chat-messages");
+  if (!container) return;
 
   if (!messages.length) {
     container.innerHTML = `
@@ -1358,9 +1732,11 @@ function renderMessages(messages, names = new Map()) {
         <p>Send the first message in this conversation.</p>
       </div>
     `;
-
     return;
   }
+
+  const wasNearBottom =
+    container.scrollHeight - container.scrollTop - container.clientHeight < 100;
 
   container.innerHTML = messages.map(message => {
     const username =
@@ -1376,10 +1752,12 @@ function renderMessages(messages, names = new Map()) {
       ? new Date(message.created_at)
       : new Date();
 
-    const time = date.toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit"
-    });
+    const time = Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit"
+        });
 
     return `
       <article
@@ -1396,22 +1774,25 @@ function renderMessages(messages, names = new Map()) {
             <time>${escapeHTML(time)}</time>
           </div>
 
-          <p class="chat-message-text">
-            ${escapeHTML(message.content)}
-          </p>
+          <p class="chat-message-text">${escapeHTML(message.content)}</p>
         </div>
       </article>
     `;
   }).join("");
 
-  container.scrollTop = container.scrollHeight;
+  if (wasNearBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
 }
 
 // =====================================
 // CHAT ERRORS
 // =====================================
 function showChatError(message) {
-  $("chat-messages").innerHTML = `
+  const container = $("chat-messages");
+  if (!container) return;
+
+  container.innerHTML = `
     <div class="chat-message-error">
       ${escapeHTML(message)}
     </div>
@@ -1422,23 +1803,32 @@ function showChatError(message) {
 // REALTIME MESSAGES
 // =====================================
 async function removeMessageSubscription() {
-  if (chatState.messagesChannel) {
-    await supabaseClient.removeChannel(
-      chatState.messagesChannel
-    );
+  if (!supabaseClient || !chatState.messagesChannel) return;
 
-    chatState.messagesChannel = null;
+  const channel = chatState.messagesChannel;
+  chatState.messagesChannel = null;
+
+  try {
+    await supabaseClient.removeChannel(channel);
+  } catch (error) {
+    console.warn("Could not remove old chat subscription:", error);
   }
 }
 
-async function subscribeToMessages() {
+async function subscribeToMessages(selectionId = chatState.selectionVersion) {
   await removeMessageSubscription();
 
-  if (!chatState.current) return;
+  if (
+    !chatState.current ||
+    !chatState.user ||
+    selectionId !== chatState.selectionVersion
+  ) {
+    return;
+  }
 
   const conversationId = chatState.current.id;
 
-  chatState.messagesChannel = supabaseClient
+  const channel = supabaseClient
     .channel("messages-" + conversationId)
 
     .on(
@@ -1451,38 +1841,67 @@ async function subscribeToMessages() {
       },
 
       async payload => {
+        if (
+          selectionId !== chatState.selectionVersion ||
+          chatState.current?.id !== conversationId
+        ) {
+          return;
+        }
+
         if (payload.eventType === "INSERT") {
           const message = payload.new;
 
-          const { data: profile } =
-            await supabaseClient
-              .from("profiles")
-              .select("id,username")
-              .eq("id", message.sender_id)
-              .maybeSingle();
+          const container = $("chat-messages");
+          if (!container) return;
 
-          const currentItems = [
-            ...$("chat-messages").querySelectorAll(".chat-message")
-          ];
+          const alreadyShown = [
+            ...container.querySelectorAll(".chat-message")
+          ].some(item => item.dataset.messageId === String(message.id));
 
-          const alreadyShown = currentItems.some(
-            item => item.dataset.messageId === message.id
-          );
+          if (alreadyShown) return;
 
-          if (!alreadyShown) {
-            appendSingleMessage(
-              message,
-              profile?.username || "Member"
-            );
+          let username = "Member";
+
+          if (message.sender_id === chatState.user?.id) {
+            username = chatState.profile?.username || "Member";
+          } else {
+            const { data: profile, error } =
+              await supabaseClient
+                .from("profiles")
+                .select("id,username")
+                .eq("id", message.sender_id)
+                .maybeSingle();
+
+            if (
+              selectionId !== chatState.selectionVersion ||
+              chatState.current?.id !== conversationId
+            ) {
+              return;
+            }
+
+            if (!error && profile?.username) {
+              username = profile.username;
+            }
           }
 
+          appendSingleMessage(message, username);
+
         } else {
-          await loadMessages();
+          await loadMessages(selectionId);
         }
       }
-    )
+    );
 
-    .subscribe();
+  chatState.messagesChannel = channel;
+
+  channel.subscribe(status => {
+    if (
+      status === "CHANNEL_ERROR" ||
+      status === "TIMED_OUT"
+    ) {
+      console.warn("Chat realtime connection:", status);
+    }
+  });
 }
 
 // =====================================
@@ -1490,6 +1909,16 @@ async function subscribeToMessages() {
 // =====================================
 function appendSingleMessage(message, username) {
   const container = $("chat-messages");
+  if (!container) return;
+
+  const alreadyShown = [
+    ...container.querySelectorAll(".chat-message")
+  ].some(item => item.dataset.messageId === String(message.id));
+
+  if (alreadyShown) return;
+
+  const wasNearBottom =
+    container.scrollHeight - container.scrollTop - container.clientHeight < 120;
 
   const empty = container.querySelector(".chat-empty-state");
   if (empty) empty.remove();
@@ -1513,12 +1942,14 @@ function appendSingleMessage(message, username) {
 
   const time = document.createElement("time");
 
-  time.textContent = new Date(
-    message.created_at || Date.now()
-  ).toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit"
-  });
+  const date = new Date(message.created_at || Date.now());
+
+  time.textContent = Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+      });
 
   const text = document.createElement("p");
   text.className = "chat-message-text";
@@ -1529,7 +1960,10 @@ function appendSingleMessage(message, username) {
   article.append(avatar, body);
 
   container.append(article);
-  container.scrollTop = container.scrollHeight;
+
+  if (wasNearBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
 }
 
 // =====================================
@@ -1538,9 +1972,20 @@ function appendSingleMessage(message, username) {
 async function sendChatMessage(event) {
   event.preventDefault();
 
-  if (!chatState.user || !chatState.current) return;
+  if (
+    chatState.messageBusy ||
+    !chatState.user ||
+    !chatState.current ||
+    !chatReady()
+  ) {
+    return;
+  }
 
   const input = $("chat-message-input");
+  const sendButton = $("chat-send");
+
+  if (!input) return;
+
   const content = input.value.trim();
 
   if (!content) return;
@@ -1550,32 +1995,53 @@ async function sendChatMessage(event) {
     return;
   }
 
+  const conversationId = chatState.current.id;
+  const senderId = chatState.user.id;
+
+  chatState.messageBusy = true;
+  if (sendButton) sendButton.disabled = true;
+
   input.value = "";
-  $("chat-send").disabled = true;
 
-  const { error } = await supabaseClient
-    .from("messages")
-    .insert({
-      conversation_id: chatState.current.id,
-      sender_id: chatState.user.id,
-      content
-    });
+  try {
+    const { error } = await supabaseClient
+      .from("messages")
+      .insert({
+        conversation_id: conversationId,
+        sender_id: senderId,
+        content
+      });
 
-  $("chat-send").disabled = false;
+    if (error) throw error;
 
-  if (error) {
-    input.value = content;
+  } catch (error) {
+    // Restore the message only if the user is still in
+    // the same conversation and has not typed something else.
+    if (
+      chatState.current?.id === conversationId &&
+      input.value.trim() === ""
+    ) {
+      input.value = content;
+    }
 
     notify("Message could not send: " + error.message);
+
+  } finally {
+    chatState.messageBusy = false;
+
+    if (sendButton) {
+      sendButton.disabled = !chatState.current || !chatState.user;
+    }
   }
 }
 
-$("chat-message-form").addEventListener(
-  "submit",
-  sendChatMessage
-);
+on("chat-message-form", "submit", sendChatMessage);
 
-$("chat-refresh").addEventListener("click", loadMessages);
+on("chat-refresh", "click", async () => {
+  if (chatState.current) {
+    await loadMessages();
+  }
+});
 
 // =====================================
 // CREATE PRIVATE GROUP OR DM
@@ -1585,66 +2051,72 @@ function openChatModal(kind) {
 
   const isDM = kind === "dm";
 
-  $("chat-modal-kicker").textContent =
-    isDM ? "DIRECT MESSAGE" : "PRIVATE COMMUNITY";
+  setText(
+    "chat-modal-kicker",
+    isDM ? "DIRECT MESSAGE" : "PRIVATE COMMUNITY"
+  );
 
-  $("chat-modal-title").textContent =
+  setText(
+    "chat-modal-title",
     isDM
       ? "Start a direct message"
-      : "Create a private group";
+      : "Create a private group"
+  );
 
-  $("chat-modal-description").textContent =
+  setText(
+    "chat-modal-description",
     isDM
       ? "Enter the exact username of the person you want to message."
-      : "Create a private space and optionally invite someone by username.";
+      : "Create a private space and optionally invite someone by username."
+  );
 
-  $("chat-name-label").textContent =
-    isDM ? "Their username" : "Group name";
+  setText(
+    "chat-name-label",
+    isDM ? "Their username" : "Group name"
+  );
 
-  $("chat-new-name").placeholder =
-    isDM ? "Username" : "e.g. Project Crew";
+  const nameInput = $("chat-new-name");
+  if (nameInput) {
+    nameInput.placeholder = isDM ? "Username" : "e.g. Project Crew";
+    nameInput.value = "";
+  }
 
-  $("chat-new-name").value = "";
-  $("chat-invite-username").value = "";
+  const inviteInput = $("chat-invite-username");
+  if (inviteInput) inviteInput.value = "";
 
-  $("chat-invite-label").style.display =
-    isDM ? "none" : "block";
+  const inviteLabel = $("chat-invite-label");
+  const inviteField = $("chat-invite-username");
 
-  $("chat-invite-username").style.display =
-    isDM ? "none" : "block";
+  if (inviteLabel) inviteLabel.style.display = isDM ? "none" : "block";
+  if (inviteField) inviteField.style.display = isDM ? "none" : "block";
 
-  $("chat-modal-help").textContent =
+  setText(
+    "chat-modal-help",
     isDM
       ? "The other person must already have a ZER0CHAT account."
-      : "Only members can see a private group.";
+      : "Only members can see a private group."
+  );
 
-  $("chat-modal-create").textContent =
-    isDM ? "START DM" : "CREATE GROUP";
+  setText("chat-modal-create", isDM ? "START DM" : "CREATE GROUP");
 
   setStatus("chat-modal-status", "");
 
-  $("chat-modal").hidden = false;
-  $("chat-new-name").focus();
+  const modal = $("chat-modal");
+  if (modal) modal.hidden = false;
+
+  nameInput?.focus();
 }
 
 function closeChatModal() {
-  $("chat-modal").hidden = true;
+  const modal = $("chat-modal");
+  if (modal) modal.hidden = true;
 }
 
-$("chat-create-group").addEventListener("click", () => {
-  openChatModal("group");
-});
+on("chat-create-group", "click", () => openChatModal("group"));
+on("chat-create-dm", "click", () => openChatModal("dm"));
+on("chat-modal-close", "click", closeChatModal);
 
-$("chat-create-dm").addEventListener("click", () => {
-  openChatModal("dm");
-});
-
-$("chat-modal-close").addEventListener(
-  "click",
-  closeChatModal
-);
-
-$("chat-modal").addEventListener("click", event => {
+on("chat-modal", "click", event => {
   if (event.target === $("chat-modal")) {
     closeChatModal();
   }
@@ -1654,10 +2126,17 @@ $("chat-modal").addEventListener("click", event => {
 // CREATE CONVERSATION
 // =====================================
 async function createPrivateConversation() {
-  const kind = chatState.modalKind;
+  if (
+    chatState.modalBusy ||
+    !chatState.user ||
+    !chatReady()
+  ) {
+    return;
+  }
 
-  const nameValue = $("chat-new-name").value.trim();
-  const inviteName = $("chat-invite-username").value.trim();
+  const kind = chatState.modalKind;
+  const nameValue = $("chat-new-name")?.value.trim() || "";
+  const inviteName = $("chat-invite-username")?.value.trim() || "";
 
   if (!nameValue) {
     setStatus(
@@ -1667,18 +2146,24 @@ async function createPrivateConversation() {
         : "Enter a group name.",
       "error"
     );
+    return;
+  }
 
+  if (kind === "group" && nameValue.length > 50) {
+    setStatus(
+      "chat-modal-status",
+      "Group names must be 50 characters or less.",
+      "error"
+    );
     return;
   }
 
   const createButton = $("chat-modal-create");
 
-  createButton.disabled = true;
+  chatState.modalBusy = true;
+  if (createButton) createButton.disabled = true;
 
-  setStatus(
-    "chat-modal-status",
-    "Setting things up..."
-  );
+  setStatus("chat-modal-status", "Setting things up...");
 
   try {
     // =================================
@@ -1695,15 +2180,15 @@ async function createPrivateConversation() {
       if (targetError) throw targetError;
 
       if (!target) {
-        throw new Error(
-          "No account found with that username."
-        );
+        throw new Error("No account found with that username.");
+      }
+
+      if (target.username.toLowerCase() !== nameValue.toLowerCase()) {
+        throw new Error("Enter the exact username.");
       }
 
       if (target.id === chatState.user.id) {
-        throw new Error(
-          "You can't start a DM with yourself."
-        );
+        throw new Error("You can't start a DM with yourself.");
       }
 
       const {
@@ -1733,15 +2218,15 @@ async function createPrivateConversation() {
         if (dmError) throw dmError;
 
         for (const dm of existingDMs || []) {
-          const { data: members } =
+          const { data: members, error: membersError } =
             await supabaseClient
               .from("conversation_members")
               .select("user_id")
               .eq("conversation_id", dm.id);
 
-          const memberIds = (members || []).map(
-            row => row.user_id
-          );
+          if (membersError) continue;
+
+          const memberIds = (members || []).map(row => row.user_id);
 
           if (
             memberIds.includes(target.id) &&
@@ -1793,7 +2278,12 @@ async function createPrivateConversation() {
             }
           ]);
 
-      if (inviteError) throw inviteError;
+      if (inviteError) {
+        throw new Error(
+          "The DM was created, but adding members failed: " +
+          inviteError.message
+        );
+      }
 
       closeChatModal();
 
@@ -1801,7 +2291,6 @@ async function createPrivateConversation() {
       await selectConversation(conversation);
 
       notify("Direct message created!");
-
       return;
     }
 
@@ -1823,14 +2312,15 @@ async function createPrivateConversation() {
 
     if (createError) throw createError;
 
-    // Check whether the database added the creator.
-    const { data: ownerMembership } =
+    const { data: ownerMembership, error: ownerLookupError } =
       await supabaseClient
         .from("conversation_members")
         .select("conversation_id")
         .eq("conversation_id", conversation.id)
         .eq("user_id", chatState.user.id)
         .maybeSingle();
+
+    if (ownerLookupError) throw ownerLookupError;
 
     if (!ownerMembership) {
       const { error: ownerError } =
@@ -1848,6 +2338,8 @@ async function createPrivateConversation() {
     // =================================
     // INVITE MEMBER
     // =================================
+    let inviteWarning = "";
+
     if (inviteName) {
       const {
         data: invited,
@@ -1861,31 +2353,25 @@ async function createPrivateConversation() {
       if (profileError) throw profileError;
 
       if (!invited) {
-        throw new Error(
-          "Group created, but that username wasn't found. You can invite them later."
-        );
-      }
+        inviteWarning =
+          "Group created, but that username wasn't found.";
+      } else if (invited.id === chatState.user.id) {
+        inviteWarning = "Group created. You're already a member.";
+      } else {
+        const { error: inviteError } =
+          await supabaseClient
+            .from("conversation_members")
+            .insert({
+              conversation_id: conversation.id,
+              user_id: invited.id,
+              role: "member"
+            });
 
-      if (invited.id === chatState.user.id) {
-        throw new Error(
-          "Group created. You're already a member."
-        );
-      }
-
-      const { error: inviteError } =
-        await supabaseClient
-          .from("conversation_members")
-          .insert({
-            conversation_id: conversation.id,
-            user_id: invited.id,
-            role: "member"
-          });
-
-      if (inviteError) {
-        throw new Error(
-          "Group created, but the invite failed: " +
-          inviteError.message
-        );
+        if (inviteError) {
+          inviteWarning =
+            "Group created, but the invite failed: " +
+            inviteError.message;
+        }
       }
     }
 
@@ -1894,9 +2380,11 @@ async function createPrivateConversation() {
     await refreshChatLists();
     await selectConversation(conversation);
 
-    notify("Private group created!");
+    notify(inviteWarning || "Private group created!");
 
   } catch (error) {
+    console.error("Conversation creation error:", error);
+
     setStatus(
       "chat-modal-status",
       error.message || "Could not create conversation.",
@@ -1904,25 +2392,31 @@ async function createPrivateConversation() {
     );
 
   } finally {
-    createButton.disabled = false;
+    chatState.modalBusy = false;
+    if (createButton) createButton.disabled = false;
   }
 }
 
-$("chat-modal-create").addEventListener(
-  "click",
-  createPrivateConversation
-);
+on("chat-modal-create", "click", createPrivateConversation);
 
 // =====================================
 // RESTORE LOGIN SESSION
 // =====================================
 async function restoreChatSession() {
+  if (!chatReady()) return;
+
   try {
     const {
-      data: { session }
+      data: { session },
+      error
     } = await supabaseClient.auth.getSession();
 
-    if (!session?.user) return;
+    if (error) throw error;
+
+    if (!session?.user) {
+      setChatSignedIn(false);
+      return;
+    }
 
     chatState.user = session.user;
 
@@ -1933,31 +2427,49 @@ async function restoreChatSession() {
     await initializeChat();
 
   } catch (error) {
-    console.warn(
-      "Could not restore ZER0CHAT session:",
-      error.message
-    );
-  }
-}
+    console.warn("Could not restore ZER0CHAT session:", error);
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
     chatState.user = null;
     chatState.profile = null;
-    chatState.current = null;
 
     setChatSignedIn(false);
   }
-});
+}
+
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      chatState.user = null;
+      chatState.profile = null;
+      chatState.current = null;
+      chatState.selectionVersion++;
+      chatState.messageRequestVersion++;
+
+      removeMessageSubscription();
+      setChatSignedIn(false);
+    }
+
+    if (event === "SIGNED_IN" && session?.user) {
+      chatState.user = session.user;
+    }
+  });
+}
 
 // =====================================
-// WELCOME TYPING ANIMATION
+// WELCOME MESSAGE
 // =====================================
 function typeWelcomeMessage() {
   const heading = $("greeting");
   if (!heading) return;
 
-  const message = "WELCOME TO ZER0GRAVITY";
+  const message = settings.greeting || DEFAULT_SETTINGS.greeting;
+
+  heading.classList.remove("typing");
+
+  if (!settings.animations || reducedMotion?.matches) {
+    heading.textContent = message;
+    return;
+  }
 
   heading.textContent = "";
   heading.classList.add("typing");
@@ -1965,15 +2477,13 @@ function typeWelcomeMessage() {
   let index = 0;
 
   function typeNext() {
+    if (!heading.isConnected) return;
+
     if (index < message.length) {
       heading.textContent += message.charAt(index);
       index++;
 
-      if (settings.animations) {
-        setTimeout(typeNext, 28);
-      } else {
-        typeNext();
-      }
+      setTimeout(typeNext, 28);
     } else {
       heading.classList.remove("typing");
     }
@@ -1985,14 +2495,14 @@ function typeWelcomeMessage() {
 // =====================================
 // STARTUP
 // =====================================
+let clockInterval = null;
+
 function startWebsite() {
-  // Always start on Home
   showPage("home");
 
   applySettings();
 
   resizeCanvas();
-
   renderGames();
   renderFavorites();
   renderRecent();
@@ -2000,17 +2510,18 @@ function startWebsite() {
 
   updateClock();
 
-  if (animationFrame) {
-    cancelAnimationFrame(animationFrame);
+  if (clockInterval) {
+    clearInterval(clockInterval);
   }
 
-  animateParticles();
+  clockInterval = setInterval(updateClock, 1000);
 
-  setInterval(updateClock, 1000);
+  restartParticleAnimation();
 
-  // Hide loading screen, then type the welcome message
+  const loadingScreen = $("loading-screen");
+
   setTimeout(() => {
-    $("loading-screen").classList.add("hidden");
+    loadingScreen?.classList.add("hidden");
 
     setTimeout(() => {
       typeWelcomeMessage();
