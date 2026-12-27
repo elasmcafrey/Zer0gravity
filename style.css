@@ -2231,3 +2231,86 @@ body.no-animations #page-home .hero h1.typing::after {
   animation: none;
   opacity: 1;
 }
+/* =====================================
+   ZER0GRAVITY — FINAL LAYOUT FIXES
+===================================== */
+
+/* Keep every page scrollable above the dock */
+.main-content {
+  height: 100dvh;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: calc(var(--dock-space) + 20px);
+}
+
+/* Keep chat inside the available screen */
+#page-chat.active {
+  min-width: 0;
+}
+
+#page-chat .chat-layout {
+  height: clamp(350px, calc(100dvh - 190px), 850px);
+  min-height: 350px;
+  max-height: none;
+}
+
+/* Prevent chat content from stretching its layout */
+.chat-layout,
+.chat-main,
+.chat-rail {
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-messages {
+  overflow-wrap: anywhere;
+}
+
+/* Make the dock accessible on touchscreens */
+@media (hover: none) {
+  .app-dock {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dock-app {
+    opacity: 1;
+  }
+}
+
+/* Improve mobile chat space */
+@media (max-width: 620px) {
+  #page-chat .chat-layout {
+    height: calc(100dvh - 190px);
+    min-height: 350px;
+  }
+
+  #page-chat .chat-rail {
+    max-height: 30%;
+    overflow-y: auto;
+  }
+
+  #page-chat .chat-main {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  #page-chat .chat-messages {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+
+/* Prevent narrow screens from causing horizontal overflow */
+@media (max-width: 380px) {
+  .main-content {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .chat-top h2 {
+    font-size: 14px;
+  }
+}
