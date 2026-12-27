@@ -16,9 +16,18 @@ const setDisabled = (id, value) => {
   if (element) element.disabled = value;
 };
 
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[char]);
+
 // =====================================
 // SUPABASE CONNECTION
 // =====================================
+
 const SUPABASE_URL = "https://gfiwmixybteornxhorhz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sjNM6uMpg5jFXS9gNikn8Q_KvFgaFPX";
 
@@ -29,8 +38,6 @@ if (window.supabase?.createClient) {
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
-
-  console.log("ZER0CHAT: Supabase client initialized.");
 } else {
   console.error("ZER0CHAT: Supabase library could not load.");
 }
@@ -38,6 +45,7 @@ if (window.supabase?.createClient) {
 // =====================================
 // GAMES
 // =====================================
+
 const games = [
   {
     name: "Space Runner",
@@ -88,19 +96,14 @@ function getValidSettings(saved) {
     return { ...DEFAULT_SETTINGS };
   }
 
-  const validBackgrounds = [
-    "default",
-    "midnight",
-    "purple",
-    "black"
-  ];
+  const backgrounds = ["default", "midnight", "purple", "black"];
 
   return {
     accent: /^#[0-9a-f]{6}$/i.test(saved.accent)
       ? saved.accent
       : DEFAULT_SETTINGS.accent,
 
-    background: validBackgrounds.includes(saved.background)
+    background: backgrounds.includes(saved.background)
       ? saved.background
       : "default",
 
@@ -137,6 +140,7 @@ let settings = getValidSettings(
 // =====================================
 // NOTIFICATIONS
 // =====================================
+
 function notify(message) {
   const toast = $("zg-toast");
   if (!toast) return;
@@ -154,6 +158,7 @@ function notify(message) {
 // =====================================
 // NAVIGATION
 // =====================================
+
 function showPage(name) {
   const target = $("page-" + name);
 
@@ -168,14 +173,7 @@ function showPage(name) {
 
   target.classList.add("active");
 
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === name
-    );
-  });
-
-  document.querySelectorAll(".dock-app[data-page]").forEach(button => {
+  document.querySelectorAll("[data-page]").forEach(button => {
     button.classList.toggle(
       "active",
       button.dataset.page === name
@@ -189,14 +187,16 @@ function showPage(name) {
     refreshChatLists();
   }
 
-  // Reset the actual page scroll container.
   target.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
-  const main = document.querySelector("main");
-  if (main) main.scrollTop = 0;
+  // Close the mobile sidebar after navigation.
+  if (window.innerWidth <= 800) {
+    document.body.classList.add("sidebar-collapsed");
+  }
 }
 
-document.querySelectorAll(".nav-btn, .dock-app[data-page]").forEach(button => {
+document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
   });
@@ -209,10 +209,26 @@ document.querySelectorAll("[data-go]").forEach(button => {
 });
 
 // =====================================
+// SIDEBAR
+// =====================================
+
+const menuToggle = $("menu-toggle");
+
+menuToggle?.addEventListener("click", () => {
+  document.body.classList.toggle("sidebar-collapsed");
+});
+
+if (window.innerWidth <= 800) {
+  document.body.classList.add("sidebar-collapsed");
+}
+
+// =====================================
 // ALL APPS LAUNCHER
 // =====================================
+
 const appsOverlay = $("apps-overlay");
 const allAppsButton = $("all-apps-btn");
+const dockAppsButton = $("dock-all-apps-btn");
 const appsCloseButton = $("apps-close");
 
 function openAppsLauncher() {
@@ -220,8 +236,6 @@ function openAppsLauncher() {
 
   appsOverlay.hidden = false;
   document.body.classList.add("apps-open");
-
-  appsCloseButton?.focus();
 }
 
 function closeAppsLauncher() {
@@ -229,11 +243,10 @@ function closeAppsLauncher() {
 
   appsOverlay.hidden = true;
   document.body.classList.remove("apps-open");
-
-  allAppsButton?.focus();
 }
 
 allAppsButton?.addEventListener("click", openAppsLauncher);
+dockAppsButton?.addEventListener("click", openAppsLauncher);
 appsCloseButton?.addEventListener("click", closeAppsLauncher);
 
 appsOverlay?.addEventListener("click", event => {
@@ -244,9 +257,7 @@ appsOverlay?.addEventListener("click", event => {
 
 document.querySelectorAll("[data-launch-page]").forEach(button => {
   button.addEventListener("click", () => {
-    const page = button.dataset.launchPage;
-
-    showPage(page);
+    showPage(button.dataset.launchPage);
     closeAppsLauncher();
   });
 });
@@ -266,6 +277,7 @@ document.addEventListener("keydown", event => {
 // =====================================
 // GAME LIBRARY
 // =====================================
+
 function getFavorites() {
   const saved = getSaved(FAVORITES_KEY, []);
   return Array.isArray(saved) ? saved : [];
@@ -314,25 +326,21 @@ function gameCard(game) {
 
   return `
     <article class="game-card">
-      <div class="game-art">${escapeHTML(game.icon)}</div>
+      <div class="game-card-art">${escapeHTML(game.icon)}</div>
 
-      <div class="game-info">
+      <div class="game-card-body">
         <h3>${escapeHTML(game.name)}</h3>
+        <p>${escapeHTML(
+          game.category.charAt(0).toUpperCase() +
+          game.category.slice(1)
+        )}</p>
 
-        <p>
-          ${escapeHTML(
-            game.category.charAt(0).toUpperCase() +
-            game.category.slice(1)
-          )}
-        </p>
-
-        <div class="game-bottom">
-          <button class="play-btn" data-play="${escapeHTML(game.name)}">
+        <div class="game-card-actions">
+          <button data-play="${escapeHTML(game.name)}">
             PLAY ↗
           </button>
 
           <button
-            class="favorite-btn ${saved ? "saved" : ""}"
             data-fav="${escapeHTML(game.name)}"
             aria-label="${saved ? "Remove from" : "Add to"} favorites"
             aria-pressed="${saved}"
@@ -365,16 +373,8 @@ function renderGrid(elementId, list) {
 }
 
 function renderGames() {
-  const searchElement = $("game-search");
-  const categoryElement = $("game-category");
-
-  const search = searchElement
-    ? searchElement.value.toLowerCase().trim()
-    : "";
-
-  const category = categoryElement
-    ? categoryElement.value
-    : "all";
+  const search = $("game-search")?.value.toLowerCase().trim() || "";
+  const category = $("game-category")?.value || "all";
 
   const filtered = games.filter(game => {
     const matchesSearch = game.name.toLowerCase().includes(search);
@@ -385,11 +385,7 @@ function renderGames() {
   });
 
   renderGrid("games-grid", filtered);
-
-  setText(
-    "game-count",
-    `${filtered.length} games available`
-  );
+  setText("game-count", `${filtered.length} games available`);
 }
 
 function renderFavorites() {
@@ -400,9 +396,7 @@ function renderFavorites() {
   renderGrid("favorites-grid", list);
 
   const empty = $("favorites-empty");
-  if (empty) {
-    empty.style.display = list.length ? "none" : "block";
-  }
+  if (empty) empty.style.display = list.length ? "none" : "block";
 }
 
 function renderRecent() {
@@ -413,9 +407,7 @@ function renderRecent() {
   renderGrid("recent-grid", list);
 
   const empty = $("recent-empty");
-  if (empty) {
-    empty.style.display = list.length ? "none" : "block";
-  }
+  if (empty) empty.style.display = list.length ? "none" : "block";
 }
 
 function renderHomeRecent() {
@@ -431,16 +423,13 @@ function openGame(name) {
   const game = games.find(item => item.name === name);
   if (!game) return;
 
-  const title = $("player-title");
   const frame = $("game-frame");
-
   if (!frame) {
     notify("The game player is unavailable.");
     return;
   }
 
-  if (title) title.textContent = game.name;
-
+  setText("player-title", game.name);
   frame.src = game.url;
 
   const openButton = $("game-open");
@@ -454,12 +443,8 @@ function openGame(name) {
   if (fullscreenButton) {
     fullscreenButton.onclick = async () => {
       try {
-        if (frame.requestFullscreen) {
-          await frame.requestFullscreen();
-        } else {
-          notify("Fullscreen is not supported here.");
-        }
-      } catch (error) {
+        await frame.requestFullscreen();
+      } catch {
         notify("Could not enter fullscreen.");
       }
     };
@@ -473,8 +458,20 @@ on("game-search", "input", renderGames);
 on("game-category", "change", renderGames);
 
 // =====================================
+// MOVIES
+// =====================================
+
+document.querySelectorAll(".movie-platform").forEach(card => {
+  card.addEventListener("click", () => {
+    const link = card.getAttribute("href");
+    if (link) window.open(link, "_blank", "noopener,noreferrer");
+  });
+});
+
+// =====================================
 // BROWSER
 // =====================================
+
 let currentBrowserUrl = "";
 
 function openBrowserUrl(value) {
@@ -530,11 +527,7 @@ document.querySelectorAll("[data-url]").forEach(button => {
 
 on("browser-open", "click", () => {
   if (currentBrowserUrl) {
-    window.open(
-      currentBrowserUrl,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    window.open(currentBrowserUrl, "_blank", "noopener,noreferrer");
   } else {
     notify("Enter a website first.");
   }
@@ -543,10 +536,17 @@ on("browser-open", "click", () => {
 // =====================================
 // SETTINGS
 // =====================================
+
 function applySettings() {
+  document.documentElement.style.setProperty("--accent", settings.accent);
+
+  const rgb = settings.accent.match(/[0-9a-f]{2}/gi)?.map(value =>
+    parseInt(value, 16)
+  ) || [54, 168, 255];
+
   document.documentElement.style.setProperty(
-    "--accent",
-    settings.accent
+    "--accent-rgb",
+    rgb.join(", ")
   );
 
   document.body.classList.remove(
@@ -554,7 +554,7 @@ function applySettings() {
     "bg-purple",
     "bg-black",
     "no-glow",
-    "compact",
+    "compact-mode",
     "no-animations"
   );
 
@@ -562,52 +562,39 @@ function applySettings() {
     document.body.classList.add("bg-" + settings.background);
   }
 
-  if (!settings.glow) {
-    document.body.classList.add("no-glow");
-  }
-
-  if (settings.compact) {
-    document.body.classList.add("compact");
-  }
-
-  if (!settings.animations) {
-    document.body.classList.add("no-animations");
-  }
+  if (!settings.glow) document.body.classList.add("no-glow");
+  if (settings.compact) document.body.classList.add("compact-mode");
+  if (!settings.animations) document.body.classList.add("no-animations");
 
   const background = $("background-select");
   if (background) background.value = settings.background;
 
-  const particleCount = $("particle-count");
-  if (particleCount) particleCount.value = settings.particleCount;
+  const count = $("particle-count");
+  if (count) count.value = settings.particleCount;
 
-  const particleSpeed = $("particle-speed");
-  if (particleSpeed) particleSpeed.value = settings.particleSpeed;
+  const speed = $("particle-speed");
+  if (speed) speed.value = settings.particleSpeed;
 
   setText("particle-count-value", settings.particleCount);
   setText("particle-speed-value", settings.particleSpeed);
 
-  const glow = $("glow-toggle");
-  if (glow) glow.checked = settings.glow;
+  if ($("glow-toggle")) $("glow-toggle").checked = settings.glow;
+  if ($("compact-toggle")) $("compact-toggle").checked = settings.compact;
+  if ($("animation-toggle")) $("animation-toggle").checked = settings.animations;
 
-  const compact = $("compact-toggle");
-  if (compact) compact.checked = settings.compact;
-
-  const animation = $("animation-toggle");
-  if (animation) animation.checked = settings.animations;
-
-  const greetingInput = $("greeting-input");
-  if (greetingInput) greetingInput.value = settings.greeting;
+  if ($("greeting-input")) $("greeting-input").value = settings.greeting;
 
   setText("greeting", settings.greeting);
 
   document.querySelectorAll(".color-dot").forEach(dot => {
     dot.classList.toggle(
-      "selected",
+      "active",
       dot.dataset.color === settings.accent
     );
   });
 
   updateParticleCount();
+  restartParticleAnimation();
 }
 
 function saveSettings() {
@@ -618,7 +605,6 @@ function saveSettings() {
 document.querySelectorAll(".color-dot").forEach(button => {
   button.addEventListener("click", () => {
     const color = button.dataset.color;
-
     if (!/^#[0-9a-f]{6}$/i.test(color || "")) return;
 
     settings.accent = color;
@@ -628,7 +614,6 @@ document.querySelectorAll(".color-dot").forEach(button => {
 
 on("background-select", "change", event => {
   const allowed = ["default", "midnight", "purple", "black"];
-
   if (!allowed.includes(event.target.value)) return;
 
   settings.background = event.target.value;
@@ -642,7 +627,6 @@ on("particle-count", "input", event => {
   );
 
   setText("particle-count-value", settings.particleCount);
-
   updateParticleCount();
   saveData(STORAGE_KEY, settings);
 });
@@ -670,11 +654,6 @@ on("compact-toggle", "change", event => {
 on("animation-toggle", "change", event => {
   settings.animations = event.target.checked;
   saveSettings();
-
-  if (!settings.animations) {
-    const greeting = $("greeting");
-    if (greeting) greeting.classList.remove("typing");
-  }
 });
 
 on("greeting-save", "click", () => {
@@ -683,19 +662,21 @@ on("greeting-save", "click", () => {
     DEFAULT_SETTINGS.greeting;
 
   saveSettings();
+  typeWelcomeMessage();
   notify("Greeting updated!");
 });
 
 on("reset-settings", "click", () => {
   settings = { ...DEFAULT_SETTINGS };
-
   saveSettings();
+  typeWelcomeMessage();
   notify("Settings reset!");
 });
 
 // =====================================
 // PARTICLES
 // =====================================
+
 const canvas = $("particles");
 const ctx = canvas?.getContext("2d") || null;
 
@@ -731,10 +712,10 @@ function createParticle() {
   return {
     x: Math.random() * canvasWidth,
     y: Math.random() * canvasHeight,
-    radius: Math.random() * 2 + 0.5,
+    radius: Math.random() * 1.6 + 0.3,
     vx: (Math.random() - 0.5) * 0.35,
     vy: (Math.random() - 0.5) * 0.35,
-    alpha: Math.random() * 0.55 + 0.2
+    alpha: Math.random() * 0.65 + 0.15
   };
 }
 
@@ -760,7 +741,6 @@ function drawParticles() {
 
   for (const particle of particleArray) {
     ctx.beginPath();
-
     ctx.arc(
       particle.x,
       particle.y,
@@ -769,7 +749,7 @@ function drawParticles() {
       Math.PI * 2
     );
 
-    ctx.fillStyle = `rgba(87,180,255,${particle.alpha})`;
+    ctx.fillStyle = `rgba(160,205,255,${particle.alpha})`;
     ctx.fill();
   }
 }
@@ -809,7 +789,7 @@ function animateParticles() {
       Math.PI * 2
     );
 
-    ctx.fillStyle = `rgba(87,180,255,${particle.alpha})`;
+    ctx.fillStyle = `rgba(160,205,255,${particle.alpha})`;
     ctx.fill();
   }
 
@@ -834,16 +814,13 @@ function restartParticleAnimation() {
 }
 
 window.addEventListener("resize", resizeCanvas);
-
-document.addEventListener("visibilitychange", () => {
-  restartParticleAnimation();
-});
-
+document.addEventListener("visibilitychange", restartParticleAnimation);
 reducedMotion?.addEventListener?.("change", restartParticleAnimation);
 
 // =====================================
 // MUSIC PLAYER
 // =====================================
+
 let currentAudioUrl = null;
 
 on("music-file", "change", event => {
@@ -857,22 +834,17 @@ on("music-file", "change", event => {
   }
 
   const audio = $("music-audio");
-  if (!audio) {
-    notify("The music player is unavailable.");
-    return;
-  }
+  if (!audio) return;
 
   if (currentAudioUrl) {
     URL.revokeObjectURL(currentAudioUrl);
   }
 
   currentAudioUrl = URL.createObjectURL(file);
-
   audio.src = currentAudioUrl;
 
   setText("track-name", file.name);
   setText("music-status", "Your selected track is ready.");
-  setText("album-art", "♫");
 
   audio.load();
   notify("Music loaded!");
@@ -880,18 +852,16 @@ on("music-file", "change", event => {
 
 on("music-audio", "error", () => {
   setText("music-status", "This audio file could not be played.");
-  notify("Unable to play this audio file.");
 });
 
 window.addEventListener("beforeunload", () => {
-  if (currentAudioUrl) {
-    URL.revokeObjectURL(currentAudioUrl);
-  }
+  if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
 });
 
 // =====================================
 // WEATHER
 // =====================================
+
 function weatherDescription(code) {
   if (code === 0) return ["☀️", "Clear sky"];
   if ([1, 2].includes(code)) return ["🌤️", "Mostly clear"];
@@ -901,7 +871,6 @@ function weatherDescription(code) {
   if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ["🌧️", "Rain"];
   if ([71, 73, 75, 77, 85, 86].includes(code)) return ["❄️", "Snow"];
   if ([95, 96, 99].includes(code)) return ["⛈️", "Thunderstorm"];
-
   return ["🌡️", "Current conditions"];
 }
 
@@ -925,79 +894,44 @@ async function loadWeather(city) {
       `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
     );
 
-    if (!geoResponse.ok) {
-      throw new Error("Could not search for that city.");
-    }
+    if (!geoResponse.ok) throw new Error("Could not search for that city.");
 
     const geoData = await geoResponse.json();
-
     if (requestId !== weatherRequestId) return;
 
     const place = geoData.results?.[0];
-
-    if (!place) {
-      throw new Error("City not found. Try another spelling.");
-    }
+    if (!place) throw new Error("City not found. Try another spelling.");
 
     const weatherResponse = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`
     );
 
-    if (!weatherResponse.ok) {
-      throw new Error("Weather service unavailable.");
-    }
+    if (!weatherResponse.ok) throw new Error("Weather service unavailable.");
 
     const weatherData = await weatherResponse.json();
-
     if (requestId !== weatherRequestId) return;
 
     const current = weatherData.current;
+    if (!current) throw new Error("Weather data was unavailable.");
 
-    if (!current) {
-      throw new Error("Weather data was unavailable.");
-    }
-
-    const [icon, description] =
-      weatherDescription(current.weather_code);
+    const [icon, description] = weatherDescription(current.weather_code);
 
     setText("weather-icon", icon);
-
-    setText(
-      "weather-temp",
-      Math.round(current.temperature_2m) + "°F"
-    );
-
+    setText("weather-temp", Math.round(current.temperature_2m) + "°F");
     setText(
       "weather-place",
       `${place.name}, ${place.admin1 || place.country || ""}`
     );
-
     setText("weather-description", description);
-
-    setText(
-      "weather-wind",
-      Math.round(current.wind_speed_10m) + " mph"
-    );
-
-    setText(
-      "weather-humidity",
-      current.relative_humidity_2m + "%"
-    );
-
-    setText(
-      "weather-updated",
-      "Updated: " + current.time.replace("T", " ")
-    );
+    setText("weather-wind", Math.round(current.wind_speed_10m) + " mph");
+    setText("weather-humidity", current.relative_humidity_2m + "%");
+    setText("weather-updated", "Updated: " + current.time.replace("T", " "));
 
   } catch (error) {
     if (requestId !== weatherRequestId) return;
 
     setText("weather-place", "Weather unavailable");
-    setText(
-      "weather-description",
-      error.message || "Something went wrong."
-    );
-
+    setText("weather-description", error.message || "Something went wrong.");
     notify(error.message || "Could not load weather.");
   }
 }
@@ -1010,6 +944,7 @@ on("weather-form", "submit", event => {
 // =====================================
 // CLOCK
 // =====================================
+
 function updateClock() {
   const clock = $("clock");
   if (!clock) return;
@@ -1021,8 +956,45 @@ function updateClock() {
 }
 
 // =====================================
+// WELCOME MESSAGE
+// =====================================
+
+function typeWelcomeMessage() {
+  const heading = $("greeting");
+  if (!heading) return;
+
+  const message = settings.greeting || DEFAULT_SETTINGS.greeting;
+
+  heading.classList.remove("typing");
+
+  if (!settings.animations || reducedMotion?.matches) {
+    heading.textContent = message;
+    return;
+  }
+
+  heading.textContent = "";
+  heading.classList.add("typing");
+
+  let index = 0;
+
+  function typeNext() {
+    if (!heading.isConnected) return;
+
+    if (index < message.length) {
+      heading.textContent += message.charAt(index);
+      index++;
+      setTimeout(typeNext, 28);
+    } else {
+      heading.classList.remove("typing");
+    }
+  }
+  typeNext();
+}
+
+// =====================================
 // ZER0CHAT
 // =====================================
+
 const chatState = {
   user: null,
   profile: null,
@@ -1035,6 +1007,8 @@ const chatState = {
   selectionVersion: 0,
   messageRequestVersion: 0
 };
+
+let knownChannels = [];
 
 function chatReady() {
   if (!supabaseClient) {
@@ -1053,22 +1027,9 @@ function setStatus(elementId, message, type = "") {
   el.className = "chat-status" + (type ? " " + type : "");
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
 function chatInitial(value) {
   const cleaned = String(value || "?").trim();
-
-  return cleaned
-    ? cleaned.charAt(0).toUpperCase()
-    : "?";
+  return cleaned ? cleaned.charAt(0).toUpperCase() : "?";
 }
 
 function setChatSignedIn(isSignedIn) {
@@ -1080,13 +1041,13 @@ function setChatSignedIn(isSignedIn) {
 }
 
 function usernameToAuthEmail(username) {
-  return username.trim().toLowerCase() +
-    "@zer0chat.example.com";
+  return username.trim().toLowerCase() + "@zer0chat.example.com";
 }
 
 // =====================================
 // PROFILE
 // =====================================
+
 async function ensureProfile(user, preferredUsername) {
   if (!chatReady()) throw new Error("Chat is unavailable.");
 
@@ -1131,7 +1092,6 @@ async function ensureProfile(user, preferredUsername) {
       .single();
 
     if (error) {
-      // Another request may have created the profile first.
       const retry = await supabaseClient
         .from("profiles")
         .select("id,username")
@@ -1139,9 +1099,7 @@ async function ensureProfile(user, preferredUsername) {
         .maybeSingle();
 
       if (retry.error || !retry.data) {
-        throw new Error(
-          "Profile creation failed: " + error.message
-        );
+        throw new Error("Profile creation failed: " + error.message);
       }
 
       profile = retry.data;
@@ -1161,6 +1119,7 @@ async function ensureProfile(user, preferredUsername) {
 // =====================================
 // CREATE ACCOUNT
 // =====================================
+
 async function chatSignUp() {
   if (chatState.authBusy || !chatReady()) return;
 
@@ -1210,16 +1169,15 @@ async function chatSignUp() {
 
     setStatus("chat-auth-status", "Creating your account...");
 
-    const { data, error } =
-      await supabaseClient.auth.signUp({
-        email: usernameToAuthEmail(normalizedUsername),
-        password,
-        options: {
-          data: {
-            username: normalizedUsername
-          }
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: usernameToAuthEmail(normalizedUsername),
+      password,
+      options: {
+        data: {
+          username: normalizedUsername
         }
-      });
+      }
+    });
 
     if (error) throw error;
 
@@ -1261,6 +1219,7 @@ async function chatSignUp() {
 // =====================================
 // SIGN IN
 // =====================================
+
 async function chatSignIn() {
   if (chatState.authBusy || !chatReady()) return;
 
@@ -1288,11 +1247,10 @@ async function chatSignIn() {
   setStatus("chat-auth-status", "Signing in...");
 
   try {
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email: usernameToAuthEmail(username),
-        password
-      });
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: usernameToAuthEmail(username),
+      password
+    });
 
     if (error) throw error;
 
@@ -1325,6 +1283,7 @@ async function chatSignIn() {
 // =====================================
 // SIGN OUT
 // =====================================
+
 async function chatSignOut() {
   if (!chatReady()) return;
 
@@ -1332,7 +1291,6 @@ async function chatSignOut() {
     await removeMessageSubscription();
 
     const { error } = await supabaseClient.auth.signOut();
-
     if (error) throw error;
 
     chatState.user = null;
@@ -1365,6 +1323,7 @@ async function chatSignOut() {
 // =====================================
 // AUTH BUTTONS
 // =====================================
+
 on("chat-signup", "click", chatSignUp);
 on("chat-login", "click", chatSignIn);
 on("chat-logout", "click", chatSignOut);
@@ -1379,6 +1338,7 @@ on("chat-password", "keydown", event => {
 // =====================================
 // INITIALIZE CHAT
 // =====================================
+
 async function initializeChat() {
   if (!chatReady() || !chatState.user) return;
 
@@ -1388,29 +1348,21 @@ async function initializeChat() {
   try {
     await refreshChatLists();
 
-    // Stop if the account changed while loading.
     if (chatState.user?.id !== userId) return;
 
-    const { data: channels, error } =
-      await supabaseClient
-        .from("conversations")
-        .select("id,name,kind,created_by,created_at")
-        .eq("kind", "channel")
-        .order("created_at", { ascending: true });
+    const { data: channels, error } = await supabaseClient
+      .from("conversations")
+      .select("id,name,kind,created_by,created_at")
+      .eq("kind", "channel")
+      .order("created_at", { ascending: true });
 
     if (error) throw error;
 
-    // IMPORTANT: Save channels so selecting a conversation
-    // doesn't accidentally clear the public channel list.
     knownChannels = channels || [];
 
     if (chatState.user?.id !== userId) return;
 
-    renderChatList(
-      "chat-channel-list",
-      knownChannels,
-      "channel"
-    );
+    renderChatList("chat-channel-list", knownChannels, "channel");
 
     if (knownChannels.length) {
       const currentStillExists = knownChannels.some(
@@ -1443,6 +1395,7 @@ async function initializeChat() {
 // =====================================
 // REFRESH CHAT LISTS
 // =====================================
+
 async function refreshChatLists() {
   if (!chatReady() || !chatState.user) return;
 
@@ -1469,24 +1422,21 @@ async function refreshChatLists() {
     const dmList = $("chat-dm-list");
 
     if (privateList) {
-      privateList.innerHTML =
-        `<p class="chat-muted">No private groups yet.</p>`;
+      privateList.innerHTML = `<p class="chat-muted">No private groups yet.</p>`;
     }
 
     if (dmList) {
-      dmList.innerHTML =
-        `<p class="chat-muted">No DMs yet.</p>`;
+      dmList.innerHTML = `<p class="chat-muted">No DMs yet.</p>`;
     }
 
     return;
   }
 
-  const { data: conversations, error } =
-    await supabaseClient
-      .from("conversations")
-      .select("id,name,kind,created_by,created_at")
-      .in("id", ids)
-      .order("created_at", { ascending: true });
+  const { data: conversations, error } = await supabaseClient
+    .from("conversations")
+    .select("id,name,kind,created_by,created_at")
+    .in("id", ids)
+    .order("created_at", { ascending: true });
 
   if (error) {
     console.warn("Could not load conversations:", error.message);
@@ -1495,13 +1445,8 @@ async function refreshChatLists() {
 
   if (chatState.user?.id !== userId) return;
 
-  const groups = (conversations || []).filter(
-    item => item.kind === "group"
-  );
-
-  const dms = (conversations || []).filter(
-    item => item.kind === "dm"
-  );
+  const groups = (conversations || []).filter(item => item.kind === "group");
+  const dms = (conversations || []).filter(item => item.kind === "dm");
 
   renderChatList("chat-private-list", groups, "group");
   renderChatList("chat-dm-list", dms, "dm");
@@ -1510,6 +1455,7 @@ async function refreshChatLists() {
 // =====================================
 // RENDER CHAT LIST
 // =====================================
+
 function renderChatList(elementId, conversations, kind) {
   const container = $(elementId);
   if (!container) return;
@@ -1530,8 +1476,7 @@ function renderChatList(elementId, conversations, kind) {
   }
 
   container.innerHTML = conversations.map(item => {
-    const active =
-      chatState.current?.id === item.id ? " active" : "";
+    const active = chatState.current?.id === item.id ? " active" : "";
 
     const symbol =
       kind === "channel" ? "#" :
@@ -1558,9 +1503,7 @@ function renderChatList(elementId, conversations, kind) {
         item => item.id === button.dataset.conversationId
       );
 
-      if (conversation) {
-        await selectConversation(conversation);
-      }
+      if (conversation) await selectConversation(conversation);
     });
   });
 }
@@ -1568,6 +1511,7 @@ function renderChatList(elementId, conversations, kind) {
 // =====================================
 // SELECT CONVERSATION
 // =====================================
+
 async function selectConversation(conversation) {
   if (!conversation || !chatState.user) return;
 
@@ -1581,11 +1525,8 @@ async function selectConversation(conversation) {
 
   setText(
     "chat-current-type",
-    isChannel
-      ? "PUBLIC CHANNEL"
-      : isGroup
-        ? "PRIVATE GROUP"
-        : "DIRECT MESSAGE"
+    isChannel ? "PUBLIC CHANNEL" :
+    isGroup ? "PRIVATE GROUP" : "DIRECT MESSAGE"
   );
 
   setText(
@@ -1593,10 +1534,7 @@ async function selectConversation(conversation) {
     isChannel ? "#" : isGroup ? "◆" : "@"
   );
 
-  setText(
-    "chat-current-name",
-    conversation.name || "Conversation"
-  );
+  setText("chat-current-name", conversation.name || "Conversation");
 
   setText(
     "chat-current-description",
@@ -1621,11 +1559,7 @@ async function selectConversation(conversation) {
 
   setDisabled("chat-send", false);
 
-  renderChatList(
-    "chat-channel-list",
-    getKnownChannels(),
-    "channel"
-  );
+  renderChatList("chat-channel-list", knownChannels, "channel");
 
   await loadMessages(selectionId);
 
@@ -1638,16 +1572,10 @@ async function selectConversation(conversation) {
   refreshChatLists();
 }
 
-// Cache the channel list after it is loaded.
-let knownChannels = [];
-
-function getKnownChannels() {
-  return knownChannels;
-}
-
 // =====================================
 // LOAD MESSAGES
 // =====================================
+
 async function loadMessages(selectionId = chatState.selectionVersion) {
   if (!chatState.current || !chatState.user) return;
 
@@ -1667,13 +1595,12 @@ async function loadMessages(selectionId = chatState.selectionVersion) {
   }
 
   try {
-    const { data, error } =
-      await supabaseClient
-        .from("messages")
-        .select("id,conversation_id,sender_id,content,created_at")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true })
-        .limit(150);
+    const { data, error } = await supabaseClient
+      .from("messages")
+      .select("id,conversation_id,sender_id,content,created_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true })
+      .limit(150);
 
     if (error) throw error;
 
@@ -1697,9 +1624,7 @@ async function loadMessages(selectionId = chatState.selectionVersion) {
         .select("id,username")
         .in("id", senderIds);
 
-      if (!result.error) {
-        profiles = result.data || [];
-      }
+      if (!result.error) profiles = result.data || [];
     }
 
     if (
@@ -1711,10 +1636,7 @@ async function loadMessages(selectionId = chatState.selectionVersion) {
     }
 
     const names = new Map(
-      profiles.map(profile => [
-        profile.id,
-        profile.username
-      ])
+      profiles.map(profile => [profile.id, profile.username])
     );
 
     renderMessages(data || [], names);
@@ -1734,6 +1656,7 @@ async function loadMessages(selectionId = chatState.selectionVersion) {
 // =====================================
 // RENDER MESSAGES
 // =====================================
+
 function renderMessages(messages, names = new Map()) {
   const container = $("chat-messages");
   if (!container) return;
@@ -1802,6 +1725,7 @@ function renderMessages(messages, names = new Map()) {
 // =====================================
 // CHAT ERRORS
 // =====================================
+
 function showChatError(message) {
   const container = $("chat-messages");
   if (!container) return;
@@ -1816,6 +1740,7 @@ function showChatError(message) {
 // =====================================
 // REALTIME MESSAGES
 // =====================================
+
 async function removeMessageSubscription() {
   if (!supabaseClient || !chatState.messagesChannel) return;
 
@@ -1829,7 +1754,9 @@ async function removeMessageSubscription() {
   }
 }
 
-async function subscribeToMessages(selectionId = chatState.selectionVersion) {
+async function subscribeToMessages(
+  selectionId = chatState.selectionVersion
+) {
   await removeMessageSubscription();
 
   if (
@@ -1844,7 +1771,6 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
 
   const channel = supabaseClient
     .channel("messages-" + conversationId)
-
     .on(
       "postgres_changes",
       {
@@ -1853,7 +1779,6 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
         table: "messages",
         filter: "conversation_id=eq." + conversationId
       },
-
       async payload => {
         if (
           selectionId !== chatState.selectionVersion ||
@@ -1864,7 +1789,6 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
 
         if (payload.eventType === "INSERT") {
           const message = payload.new;
-
           const container = $("chat-messages");
           if (!container) return;
 
@@ -1879,12 +1803,11 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
           if (message.sender_id === chatState.user?.id) {
             username = chatState.profile?.username || "Member";
           } else {
-            const { data: profile, error } =
-              await supabaseClient
-                .from("profiles")
-                .select("id,username")
-                .eq("id", message.sender_id)
-                .maybeSingle();
+            const { data: profile, error } = await supabaseClient
+              .from("profiles")
+              .select("id,username")
+              .eq("id", message.sender_id)
+              .maybeSingle();
 
             if (
               selectionId !== chatState.selectionVersion ||
@@ -1899,7 +1822,6 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
           }
 
           appendSingleMessage(message, username);
-
         } else {
           await loadMessages(selectionId);
         }
@@ -1909,10 +1831,7 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
   chatState.messagesChannel = channel;
 
   channel.subscribe(status => {
-    if (
-      status === "CHANNEL_ERROR" ||
-      status === "TIMED_OUT"
-    ) {
+    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
       console.warn("Chat realtime connection:", status);
     }
   });
@@ -1921,6 +1840,7 @@ async function subscribeToMessages(selectionId = chatState.selectionVersion) {
 // =====================================
 // APPEND MESSAGE
 // =====================================
+
 function appendSingleMessage(message, username) {
   const container = $("chat-messages");
   if (!container) return;
@@ -1934,8 +1854,7 @@ function appendSingleMessage(message, username) {
   const wasNearBottom =
     container.scrollHeight - container.scrollTop - container.clientHeight < 120;
 
-  const empty = container.querySelector(".chat-empty-state");
-  if (empty) empty.remove();
+  container.querySelector(".chat-empty-state")?.remove();
 
   const article = document.createElement("article");
   article.className = "chat-message";
@@ -1955,7 +1874,6 @@ function appendSingleMessage(message, username) {
   author.textContent = username;
 
   const time = document.createElement("time");
-
   const date = new Date(message.created_at || Date.now());
 
   time.textContent = Number.isNaN(date.getTime())
@@ -1983,6 +1901,7 @@ function appendSingleMessage(message, username) {
 // =====================================
 // SEND MESSAGE
 // =====================================
+
 async function sendChatMessage(event) {
   event.preventDefault();
 
@@ -2001,7 +1920,6 @@ async function sendChatMessage(event) {
   if (!input) return;
 
   const content = input.value.trim();
-
   if (!content) return;
 
   if (content.length > 2000) {
@@ -2029,8 +1947,6 @@ async function sendChatMessage(event) {
     if (error) throw error;
 
   } catch (error) {
-    // Restore the message only if the user is still in
-    // the same conversation and has not typed something else.
     if (
       chatState.current?.id === conversationId &&
       input.value.trim() === ""
@@ -2052,14 +1968,13 @@ async function sendChatMessage(event) {
 on("chat-message-form", "submit", sendChatMessage);
 
 on("chat-refresh", "click", async () => {
-  if (chatState.current) {
-    await loadMessages();
-  }
+  if (chatState.current) await loadMessages();
 });
 
 // =====================================
 // CREATE PRIVATE GROUP OR DM
 // =====================================
+
 function openChatModal(kind) {
   chatState.modalKind = kind;
 
@@ -2072,9 +1987,7 @@ function openChatModal(kind) {
 
   setText(
     "chat-modal-title",
-    isDM
-      ? "Start a direct message"
-      : "Create a private group"
+    isDM ? "Start a direct message" : "Create a private group"
   );
 
   setText(
@@ -2090,6 +2003,7 @@ function openChatModal(kind) {
   );
 
   const nameInput = $("chat-new-name");
+
   if (nameInput) {
     nameInput.placeholder = isDM ? "Username" : "e.g. Project Crew";
     nameInput.value = "";
@@ -2112,7 +2026,6 @@ function openChatModal(kind) {
   );
 
   setText("chat-modal-create", isDM ? "START DM" : "CREATE GROUP");
-
   setStatus("chat-modal-status", "");
 
   const modal = $("chat-modal");
@@ -2139,6 +2052,7 @@ on("chat-modal", "click", event => {
 // =====================================
 // CREATE CONVERSATION
 // =====================================
+
 async function createPrivateConversation() {
   if (
     chatState.modalBusy ||
@@ -2155,9 +2069,7 @@ async function createPrivateConversation() {
   if (!nameValue) {
     setStatus(
       "chat-modal-status",
-      kind === "dm"
-        ? "Enter a username."
-        : "Enter a group name.",
+      kind === "dm" ? "Enter a username." : "Enter a group name.",
       "error"
     );
     return;
@@ -2180,9 +2092,7 @@ async function createPrivateConversation() {
   setStatus("chat-modal-status", "Setting things up...");
 
   try {
-    // =================================
     // DIRECT MESSAGE
-    // =================================
     if (kind === "dm") {
       const { data: target, error: targetError } =
         await supabaseClient
@@ -2192,10 +2102,7 @@ async function createPrivateConversation() {
           .maybeSingle();
 
       if (targetError) throw targetError;
-
-      if (!target) {
-        throw new Error("No account found with that username.");
-      }
+      if (!target) throw new Error("No account found with that username.");
 
       if (target.username.toLowerCase() !== nameValue.toLowerCase()) {
         throw new Error("Enter the exact username.");
@@ -2205,13 +2112,11 @@ async function createPrivateConversation() {
         throw new Error("You can't start a DM with yourself.");
       }
 
-      const {
-        data: existingMemberships,
-        error: membershipsError
-      } = await supabaseClient
-        .from("conversation_members")
-        .select("conversation_id")
-        .eq("user_id", chatState.user.id);
+      const { data: existingMemberships, error: membershipsError } =
+        await supabaseClient
+          .from("conversation_members")
+          .select("conversation_id")
+          .eq("user_id", chatState.user.id);
 
       if (membershipsError) throw membershipsError;
 
@@ -2220,14 +2125,12 @@ async function createPrivateConversation() {
       );
 
       if (ids.length) {
-        const {
-          data: existingDMs,
-          error: dmError
-        } = await supabaseClient
-          .from("conversations")
-          .select("id,name,kind,created_by,created_at")
-          .in("id", ids)
-          .eq("kind", "dm");
+        const { data: existingDMs, error: dmError } =
+          await supabaseClient
+            .from("conversations")
+            .select("id,name,kind,created_by,created_at")
+            .in("id", ids)
+            .eq("kind", "dm");
 
         if (dmError) throw dmError;
 
@@ -2261,18 +2164,16 @@ async function createPrivateConversation() {
         .join(" & ")
         .slice(0, 40);
 
-      const {
-        data: conversation,
-        error: createError
-      } = await supabaseClient
-        .from("conversations")
-        .insert({
-          name: dmName,
-          kind: "dm",
-          created_by: chatState.user.id
-        })
-        .select("id,name,kind,created_by,created_at")
-        .single();
+      const { data: conversation, error: createError } =
+        await supabaseClient
+          .from("conversations")
+          .insert({
+            name: dmName,
+            kind: "dm",
+            created_by: chatState.user.id
+          })
+          .select("id,name,kind,created_by,created_at")
+          .single();
 
       if (createError) throw createError;
 
@@ -2300,7 +2201,6 @@ async function createPrivateConversation() {
       }
 
       closeChatModal();
-
       await refreshChatLists();
       await selectConversation(conversation);
 
@@ -2308,21 +2208,17 @@ async function createPrivateConversation() {
       return;
     }
 
-    // =================================
     // PRIVATE GROUP
-    // =================================
-    const {
-      data: conversation,
-      error: createError
-    } = await supabaseClient
-      .from("conversations")
-      .insert({
-        name: nameValue,
-        kind: "group",
-        created_by: chatState.user.id
-      })
-      .select("id,name,kind,created_by,created_at")
-      .single();
+    const { data: conversation, error: createError } =
+      await supabaseClient
+        .from("conversations")
+        .insert({
+          name: nameValue,
+          kind: "group",
+          created_by: chatState.user.id
+        })
+        .select("id,name,kind,created_by,created_at")
+        .single();
 
     if (createError) throw createError;
 
@@ -2349,26 +2245,20 @@ async function createPrivateConversation() {
       if (ownerError) throw ownerError;
     }
 
-    // =================================
-    // INVITE MEMBER
-    // =================================
     let inviteWarning = "";
 
     if (inviteName) {
-      const {
-        data: invited,
-        error: profileError
-      } = await supabaseClient
-        .from("profiles")
-        .select("id,username")
-        .ilike("username", inviteName)
-        .maybeSingle();
+      const { data: invited, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("id,username")
+          .ilike("username", inviteName)
+          .maybeSingle();
 
       if (profileError) throw profileError;
 
       if (!invited) {
-        inviteWarning =
-          "Group created, but that username wasn't found.";
+        inviteWarning = "Group created, but that username wasn't found.";
       } else if (invited.id === chatState.user.id) {
         inviteWarning = "Group created. You're already a member.";
       } else {
@@ -2390,7 +2280,6 @@ async function createPrivateConversation() {
     }
 
     closeChatModal();
-
     await refreshChatLists();
     await selectConversation(conversation);
 
@@ -2416,6 +2305,7 @@ on("chat-modal-create", "click", createPrivateConversation);
 // =====================================
 // RESTORE LOGIN SESSION
 // =====================================
+
 async function restoreChatSession() {
   if (!chatReady()) return;
 
@@ -2437,7 +2327,6 @@ async function restoreChatSession() {
     await ensureProfile(session.user);
 
     setChatSignedIn(true);
-
     await initializeChat();
 
   } catch (error) {
@@ -2470,45 +2359,9 @@ if (supabaseClient) {
 }
 
 // =====================================
-// WELCOME MESSAGE
-// =====================================
-function typeWelcomeMessage() {
-  const heading = $("greeting");
-  if (!heading) return;
-
-  const message = settings.greeting || DEFAULT_SETTINGS.greeting;
-
-  heading.classList.remove("typing");
-
-  if (!settings.animations || reducedMotion?.matches) {
-    heading.textContent = message;
-    return;
-  }
-
-  heading.textContent = "";
-  heading.classList.add("typing");
-
-  let index = 0;
-
-  function typeNext() {
-    if (!heading.isConnected) return;
-
-    if (index < message.length) {
-      heading.textContent += message.charAt(index);
-      index++;
-
-      setTimeout(typeNext, 28);
-    } else {
-      heading.classList.remove("typing");
-    }
-  }
-
-  typeNext();
-}
-
-// =====================================
 // STARTUP
 // =====================================
+
 let clockInterval = null;
 
 function startWebsite() {
