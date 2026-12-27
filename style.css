@@ -2069,3 +2069,37 @@ body.no-glow * {
 #chat-modal[hidden] {
   display: none !important;
 }
+/* ZER0CHAT — REMOVE EXTRA HEADING */
+#page-chat .chat-page-heading {
+  display: none !important;
+}
+
+/* ZER0CHAT — REDUCE EMPTY SPACE AND FIT THE SCREEN */
+#page-chat {
+  margin-top: -15px;
+}
+
+#page-chat #chat-layout {
+  height: calc(100vh - 115px);
+  min-height: 480px;
+}
+
+/* Let messages use the available chat space */
+#page-chat #chat-messages {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* Keep the message box visible */
+#page-chat #chat-message-form {
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  #page-chat #chat-layout {
+    height: calc(100vh - 100px);
+    min-height: 480px;
+  }
+}
