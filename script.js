@@ -1382,10 +1382,14 @@ on("chat-password", "keydown", event => {
 async function initializeChat() {
   if (!chatReady() || !chatState.user) return;
 
+  const userId = chatState.user.id;
   setChatSignedIn(true);
 
   try {
     await refreshChatLists();
+
+    // Stop if the account changed while loading.
+    if (chatState.user?.id !== userId) return;
 
     const { data: channels, error } =
       await supabaseClient
@@ -1396,15 +1400,25 @@ async function initializeChat() {
 
     if (error) throw error;
 
-    if (channels?.length) {
-      renderChatList("chat-channel-list", channels, "channel");
+    // IMPORTANT: Save channels so selecting a conversation
+    // doesn't accidentally clear the public channel list.
+    knownChannels = channels || [];
 
-      const currentStillExists = channels.some(
+    if (chatState.user?.id !== userId) return;
+
+    renderChatList(
+      "chat-channel-list",
+      knownChannels,
+      "channel"
+    );
+
+    if (knownChannels.length) {
+      const currentStillExists = knownChannels.some(
         channel => channel.id === chatState.current?.id
       );
 
       if (!currentStillExists) {
-        await selectConversation(channels[0]);
+        await selectConversation(knownChannels[0]);
       }
     } else {
       const list = $("chat-channel-list");
