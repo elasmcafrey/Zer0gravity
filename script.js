@@ -2310,10 +2310,14 @@ async function createPrivateConversation() {
         .sort((a, b) => a.localeCompare(b))
         .join(" & ")
         .slice(0, 40);
-     console.log("DM AUTH CHECK:", {
+     const { data: { user }, error: authError } =
+  await supabaseClient.auth.getUser();
+
+console.log("DM AUTH CHECK:", {
+  authUserId: user?.id,
   chatUserId: chatState.user?.id,
   profileId: chatState.profile?.id,
-  kind: "dm"
+  authError: authError?.message
 });
       const { data: conversation, error: createError } =
         await supabaseClient
