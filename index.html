@@ -315,50 +315,94 @@
         </div>
 
         <div id="chat-layout" class="chat-layout" hidden>
-          <aside class="chat-rail">
-            <div class="chat-rail-section">
-              <div class="chat-rail-heading">CHANNELS</div>
-              <div id="chat-channel-list"></div>
-            </div>
 
-            <div class="chat-rail-section">
-              <div class="chat-rail-heading">PRIVATE GROUPS <button id="chat-create-group" type="button">+</button></div>
-              <div id="chat-private-list"></div>
-            </div>
-
-            <div class="chat-rail-section">
-              <div class="chat-rail-heading">DIRECT MESSAGES <button id="chat-create-dm" type="button">+</button></div>
-              <div id="chat-dm-list"></div>
-            </div>
-
-            <div class="chat-account">
-              <div id="chat-my-avatar" class="chat-avatar">?</div>
-              <div class="chat-account-info"><b id="chat-my-name">Member</b><small>ONLINE</small></div>
-              <button id="chat-logout" type="button" aria-label="Sign out">↪</button>
-            </div>
-          </aside>
-
-          <div class="chat-main">
-            <div class="chat-top">
-              <div class="chat-current-icon" id="chat-current-symbol">#</div>
-              <div class="chat-current-info">
-                <small id="chat-current-type">PUBLIC CHANNEL</small>
-                <b id="chat-current-name">general</b>
-                <span id="chat-current-description">A public space for the community.</span>
-              </div>
-              <button id="chat-refresh" type="button">↻</button>
-            </div>
-
-            <div id="chat-messages" class="chat-messages">
-              <div class="chat-empty-state"><div>✦</div><h3>Welcome</h3><p>Select a conversation.</p></div>
-            </div>
-
-            <form id="chat-message-form" class="chat-message-form">
-              <input id="chat-message-input" type="text" maxlength="2000" placeholder="Write a message..." disabled autocomplete="off">
-              <button id="chat-send" type="submit" disabled>➤</button>
-            </form>
-          </div>
+  <!-- TOP SHORTCUTS -->
+  <div class="chat-utilitybar">
+    <div class="chat-dm-wrap">
+      <button id="chat-dms-toggle" class="chat-tool-btn" type="button" aria-expanded="false">
+        <span>✉</span> DMs
+      </button>
+      <div id="chat-dm-popover" class="chat-dm-popover" hidden>
+        <div class="chat-dm-popover-top">
+          <b>DIRECT MESSAGES</b>
+          <button id="chat-create-dm" type="button">+</button>
         </div>
+        <div id="chat-dm-list"></div>
+      </div>
+    </div>
+
+    <button id="chat-streak-btn" class="chat-tool-btn" type="button"><span>🔥</span> Streak</button>
+    <button id="chat-leaderboard-btn" class="chat-tool-btn" type="button"><span>🏆</span> Leaderboard</button>
+    <button id="chat-balance-btn" class="chat-tool-btn" type="button">
+      <span>◈</span> <span id="chat-zc-balance">0 ZC</span>
+    </button>
+    <button id="chat-profile-btn" class="chat-tool-btn" type="button"><span>◉</span> Profile</button>
+  </div>
+
+  <!-- LEFT: CHANNELS AND PRIVATE GROUPS -->
+  <aside class="chat-rail">
+    <div class="chat-rail-section">
+      <div class="chat-rail-heading">CHANNELS</div>
+      <div id="chat-channel-list"></div>
+    </div>
+
+    <div class="chat-rail-section">
+      <div class="chat-rail-heading">
+        PRIVATE GROUPS
+        <button id="chat-create-group" type="button">+</button>
+      </div>
+      <div id="chat-private-list"></div>
+    </div>
+
+    <div class="chat-account">
+      <div id="chat-my-avatar" class="chat-avatar">?</div>
+      <div class="chat-account-info">
+        <b id="chat-my-name">Member</b>
+        <small>ONLINE</small>
+      </div>
+      <button id="chat-logout" type="button" aria-label="Sign out">↪</button>
+    </div>
+  </aside>
+
+  <!-- CENTER: CHAT -->
+  <main class="chat-main">
+    <div class="chat-top">
+      <div class="chat-current-icon" id="chat-current-symbol">#</div>
+      <div class="chat-current-info">
+        <small id="chat-current-type">PUBLIC CHANNEL</small>
+        <b id="chat-current-name">general</b>
+        <span id="chat-current-description">A public space for the community.</span>
+      </div>
+      <button id="chat-refresh" type="button">↻</button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages">
+      <div class="chat-empty-state">
+        <div>✦</div>
+        <h3>Welcome</h3>
+        <p>Select a conversation.</p>
+      </div>
+    </div>
+
+    <form id="chat-message-form" class="chat-message-form">
+      <input id="chat-message-input" type="text" maxlength="2000"
+        placeholder="Write a message..." disabled autocomplete="off">
+      <button id="chat-send" type="submit" disabled>➤</button>
+    </form>
+  </main>
+
+  <!-- RIGHT: ONLINE MEMBERS -->
+  <aside class="chat-members">
+    <div class="chat-members-heading">
+      <span>ONLINE MEMBERS</span>
+      <span id="chat-online-count">0</span>
+    </div>
+    <div id="chat-online-list">
+      <p class="chat-muted">Connecting to members...</p>
+    </div>
+  </aside>
+
+</div>
 
         <div id="chat-modal" class="chat-modal" hidden>
           <div class="chat-modal-card">
