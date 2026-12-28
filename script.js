@@ -1117,6 +1117,8 @@ on("chat-dms-toggle", "click", async () => {
 
   if (layout.classList.contains("dm-mode")) {
     layout.classList.remove("dm-mode");
+    const dmScreen = $("chat-dm-screen");
+if (dmScreen) dmScreen.hidden = true;
     button.setAttribute("aria-expanded", "false");
 
     if (chatLastMainConversation) {
@@ -1131,6 +1133,8 @@ on("chat-dms-toggle", "click", async () => {
   }
 
   layout.classList.add("dm-mode");
+  const dmScreen = $("chat-dm-screen");
+if (dmScreen) dmScreen.hidden = false;
   button.setAttribute("aria-expanded", "true");
 
   await refreshChatLists();
