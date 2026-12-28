@@ -2405,7 +2405,7 @@ const topbar = document.querySelector(".topbar");
 if (navToggle && topbar) {
   navToggle.addEventListener("click", () => {
     const collapsed = topbar.classList.toggle("nav-collapsed");
-
+    document.body.classList.toggle("nav-is-collapsed", collapsed);
     navToggle.textContent = collapsed ? "⌄" : "⌃";
     navToggle.setAttribute("aria-expanded", String(!collapsed));
     navToggle.setAttribute(
