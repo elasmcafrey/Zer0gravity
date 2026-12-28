@@ -2357,32 +2357,31 @@ body.no-glow * {
   #page-chat .chat-messages {
     padding: 12px;
   }
-}
 /* =========================================
    ZER0GRAVITY — COLLAPSIBLE TOP NAVIGATION
    ========================================= */
 
 .topbar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-height);
   min-height: var(--topbar-height);
   overflow: hidden;
-  transition:
-    height .4s ease,
-    min-height .4s ease,
-    padding .4s ease;
+  transition: height .4s ease, min-height .4s ease,
+              padding .4s ease, transform .4s ease;
 }
 
 .topbar-left,
 .top-nav-link,
 #all-apps-btn {
-  transition:
-    opacity .3s ease,
-    transform .4s ease;
+  transition: opacity .3s ease, transform .4s ease;
 }
 
 /* Arrow */
 .nav-collapse-toggle {
-  flex-shrink: 0;
+  flex: 0 0 30px;
   width: 30px;
   height: 30px;
   display: grid;
@@ -2394,45 +2393,45 @@ body.no-glow * {
   font-size: 20px;
   cursor: pointer;
   z-index: 30;
+  transition: background .2s ease;
 }
 
-/* COLLAPSED MODE */
+.nav-collapse-toggle:hover {
+  background: rgba(40, 224, 160, .2);
+}
+
+/* COLLAPSED NAVIGATION */
 .topbar.nav-collapsed {
   height: 42px !important;
   min-height: 42px !important;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 20px;
   gap: 8px;
 }
 
 /* Hide logo */
 .topbar.nav-collapsed .topbar-left {
-  opacity: 0;
-  transform: translateY(-80px);
-  pointer-events: none;
+  display: none;
 }
 
-/* Hide navigation links */
+/* Hide all navigation links */
 .topbar.nav-collapsed .top-nav-link {
-  opacity: 0;
-  transform: translateY(-80px);
-  pointer-events: none;
+  display: none;
 }
 
-/* Keep arrow visible */
+/* Keep the arrow visible */
 .topbar.nav-collapsed .top-nav {
   display: flex !important;
   flex: 0 0 30px;
+  width: 30px;
   min-width: 30px;
+  height: 42px;
   margin: 0;
   overflow: visible;
 }
 
 /* Hide Apps button */
 .topbar.nav-collapsed #all-apps-btn {
-  opacity: 0;
-  transform: translateY(-80px);
-  pointer-events: none;
+  display: none;
 }
 
 /* Keep clock and ONLINE visible */
@@ -2440,10 +2439,25 @@ body.no-glow * {
   display: flex;
   align-items: center;
   margin-left: auto;
-  flex-shrink: 0;
+  gap: 18px;
 }
 
-/* Arrow hover */
-.nav-collapse-toggle:hover {
-  background: rgba(40, 224, 160, .2);
+/* Keep content below the navigation */
+#main-content {
+  transition: padding-top .4s ease;
+}
+
+body.nav-is-collapsed #main-content {
+  padding-top: 65px;
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+  .topbar.nav-collapsed {
+    padding: 0 12px;
+  }
+
+  .topbar.nav-collapsed .top-right {
+    gap: 10px;
+  }
 }
