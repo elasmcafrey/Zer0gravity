@@ -2358,84 +2358,92 @@ body.no-glow * {
     padding: 12px;
   }
 }
-/* =================================
-   COLLAPSIBLE TOP NAVIGATION
-   ================================= */
+/* =========================================
+   ZER0GRAVITY — COLLAPSIBLE TOP NAVIGATION
+   ========================================= */
 
 .topbar {
   position: relative;
-  transition: transform .35s ease;
+  min-height: var(--topbar-height);
+  overflow: hidden;
+  transition:
+    height .4s ease,
+    min-height .4s ease,
+    padding .4s ease;
 }
 
 .topbar-left,
 .top-nav-link,
 #all-apps-btn {
   transition:
-    opacity .25s ease,
-    transform .35s ease;
+    opacity .3s ease,
+    transform .4s ease;
 }
 
+/* Arrow */
 .nav-collapse-toggle {
-  flex: 0 0 auto;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(40, 224, 160, .25);
+  border: 1px solid rgba(40, 224, 160, .3);
   border-radius: 8px;
   background: rgba(40, 224, 160, .08);
   color: #28e0a0;
-  font-size: 19px;
+  font-size: 20px;
   cursor: pointer;
-  transition: background .2s ease, transform .2s ease;
-  z-index: 20;
+  z-index: 30;
 }
 
-.nav-collapse-toggle:hover {
-  background: rgba(40, 224, 160, .2);
+/* COLLAPSED MODE */
+.topbar.nav-collapsed {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 8px;
 }
 
-/* COLLAPSED STATE */
-
+/* Hide logo */
 .topbar.nav-collapsed .topbar-left {
-  display: none;
+  opacity: 0;
+  transform: translateY(-80px);
+  pointer-events: none;
 }
 
+/* Hide navigation links */
 .topbar.nav-collapsed .top-nav-link {
-  display: none;
+  opacity: 0;
+  transform: translateY(-80px);
+  pointer-events: none;
 }
 
-.topbar.nav-collapsed #all-apps-btn {
-  display: none;
-}
-
+/* Keep arrow visible */
 .topbar.nav-collapsed .top-nav {
-  flex: 1;
-  min-width: 0;
+  display: flex !important;
+  flex: 0 0 30px;
+  min-width: 30px;
   margin: 0;
   overflow: visible;
 }
 
-.topbar.nav-collapsed .nav-collapse-toggle {
-  margin-left: 0;
+/* Hide Apps button */
+.topbar.nav-collapsed #all-apps-btn {
+  opacity: 0;
+  transform: translateY(-80px);
+  pointer-events: none;
 }
 
-/* Keep clock and online status visible */
+/* Keep clock and ONLINE visible */
 .topbar.nav-collapsed .top-right {
   display: flex;
   align-items: center;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
-/* Smoothly hide the remaining navigation */
-.topbar.nav-collapsed {
-  gap: 10px;
-}
-
-/* Respect smaller screens */
-@media (max-width: 560px) {
-  .nav-collapse-toggle {
-    width: 27px;
-    height: 27px;
-  }
+/* Arrow hover */
+.nav-collapse-toggle:hover {
+  background: rgba(40, 224, 160, .2);
 }
