@@ -2354,9 +2354,13 @@ body.no-glow * {
     padding: 12px 7px;
   }
 
-  #page-chat .chat-messages {
+   #page-chat .chat-messages {
     padding: 12px;
   }
+
+}
+
+
 /* =========================================
    ZER0GRAVITY — COLLAPSIBLE TOP NAVIGATION
    ========================================= */
