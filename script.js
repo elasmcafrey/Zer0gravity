@@ -1009,7 +1009,148 @@ const chatState = {
 };
 
 let knownChannels = [];
+/* =========================================
+   ZER0CHAT — ONLINE PRESENCE
+   ========================================= */
 
+let chatPresenceChannel = null;
+
+function renderOnlineMembers(entries = []) {
+  const container = $("chat-online-list");
+  const count = $("chat-online-count");
+
+  if (!container) return;
+
+  const uniqueUsers = new Map();
+
+  entries.forEach(entry => {
+    if (entry.user_id) {
+      uniqueUsers.set(entry.user_id, entry);
+    }
+  });
+
+  const users = [...uniqueUsers.values()];
+
+  if (count) count.textContent = users.length;
+
+  if (!users.length) {
+    container.innerHTML = `
+      <p class="chat-muted">Nobody is online yet.</p>
+    `;
+    return;
+  }
+
+  container.innerHTML = users.map(user => `
+    <div class="chat-online-user">
+      <div class="chat-online-avatar">
+        ${escapeHTML(chatInitial(user.username))}
+        <span class="chat-online-dot"></span>
+      </div>
+      <span class="chat-online-name">
+        ${escapeHTML(user.username || "Member")}
+      </span>
+    </div>
+  `).join("");
+}
+
+async function startChatPresence() {
+  if (!supabaseClient || !chatState.user) return;
+
+  if (chatPresenceChannel) {
+    await supabaseClient.removeChannel(chatPresenceChannel);
+    chatPresenceChannel = null;
+  }
+
+  const user = chatState.user;
+  const username = chatState.profile?.username || "Member";
+
+  const channel = supabaseClient.channel("zer0chat-presence", {
+    config: {
+      presence: {
+        key: user.id
+      }
+    }
+  });
+
+  chatPresenceChannel = channel;
+
+  channel
+    .on("presence", { event: "sync" }, () => {
+      const state = channel.presenceState();
+      const entries = Object.values(state).flat();
+
+      renderOnlineMembers(entries);
+    })
+    .subscribe(async status => {
+      if (status === "SUBSCRIBED") {
+        await channel.track({
+          user_id: user.id,
+          username,
+          online_at: new Date().toISOString()
+        });
+      }
+    });
+}
+
+async function stopChatPresence() {
+  if (!chatPresenceChannel || !supabaseClient) return;
+
+  const channel = chatPresenceChannel;
+  chatPresenceChannel = null;
+
+  await supabaseClient.removeChannel(channel);
+
+  renderOnlineMembers([]);
+}
+
+/* =========================================
+   ZER0CHAT — TOP SHORTCUTS
+   ========================================= */
+
+on("chat-dms-toggle", "click", () => {
+  const panel = $("chat-dm-popover");
+  const button = $("chat-dms-toggle");
+
+  if (!panel || !button) return;
+
+  panel.hidden = !panel.hidden;
+
+  button.setAttribute(
+    "aria-expanded",
+    String(!panel.hidden)
+  );
+});
+
+document.addEventListener("click", event => {
+  const wrapper = document.querySelector(".chat-dm-wrap");
+  const panel = $("chat-dm-popover");
+  const button = $("chat-dms-toggle");
+
+  if (
+    wrapper &&
+    panel &&
+    !wrapper.contains(event.target)
+  ) {
+    panel.hidden = true;
+    button?.setAttribute("aria-expanded", "false");
+  }
+});
+
+on("chat-streak-btn", "click", () => {
+  notify("Daily Streaks are coming soon!");
+});
+
+on("chat-leaderboard-btn", "click", () => {
+  notify("The ZER0CHAT leaderboard is coming soon!");
+});
+
+on("chat-balance-btn", "click", () => {
+  notify("Your virtual ZC balance: 0 ZC");
+});
+
+on("chat-profile-btn", "click", () => {
+  notify("Profile customization is coming soon!");
+});
 function chatReady() {
   if (!supabaseClient) {
     notify("ZER0CHAT could not connect. Please refresh the page.");
@@ -1289,7 +1430,8 @@ async function chatSignOut() {
 
   try {
     await removeMessageSubscription();
-
+    await stopChatPresence();
+    
     const { error } = await supabaseClient.auth.signOut();
     if (error) throw error;
 
@@ -1344,8 +1486,9 @@ async function initializeChat() {
 
   const userId = chatState.user.id;
   setChatSignedIn(true);
-
+  
   try {
+    await startChatPresence();
     await refreshChatLists();
 
     if (chatState.user?.id !== userId) return;
