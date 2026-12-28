@@ -2398,5 +2398,20 @@ function startWebsite() {
 
   restoreChatSession();
 }
+// ZER0GRAVITY — COLLAPSIBLE TOP NAVIGATION
+const navToggle = document.getElementById("nav-collapse-toggle");
+const topbar = document.querySelector(".topbar");
 
+if (navToggle && topbar) {
+  navToggle.addEventListener("click", () => {
+    const collapsed = topbar.classList.toggle("nav-collapsed");
+
+    navToggle.textContent = collapsed ? "⌄" : "⌃";
+    navToggle.setAttribute("aria-expanded", String(!collapsed));
+    navToggle.setAttribute(
+      "aria-label",
+      collapsed ? "Expand navigation" : "Collapse navigation"
+    );
+  });
+}
 startWebsite();
