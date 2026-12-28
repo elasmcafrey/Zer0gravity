@@ -2524,3 +2524,82 @@ body.nav-is-collapsed #main-content {
   position: relative !important;
   z-index: 9999 !important;
 }
+/* =========================================
+   ZER0GRAVITY — FINAL NAV COLLAPSE FIX
+   ========================================= */
+
+.topbar {
+  transition: height .4s ease, min-height .4s ease,
+              padding .4s ease !important;
+}
+
+/* Collapsed header */
+.topbar.nav-collapsed {
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+
+/* Hide the logo */
+.topbar.nav-collapsed .topbar-left {
+  display: none !important;
+}
+
+/* Hide all navigation links */
+.topbar.nav-collapsed .top-nav-link {
+  display: none !important;
+}
+
+/* Keep the arrow visible on the left */
+.topbar.nav-collapsed .top-nav {
+  display: block !important;
+  position: absolute !important;
+  left: 15px !important;
+  top: 5px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.topbar.nav-collapsed .nav-collapse-toggle {
+  display: grid !important;
+  position: relative !important;
+  width: 30px !important;
+  height: 30px !important;
+  z-index: 99999 !important;
+}
+
+/* Hide the Apps button */
+.topbar.nav-collapsed #all-apps-btn {
+  display: none !important;
+}
+
+/* Keep clock and online status on the right */
+.topbar.nav-collapsed .top-right {
+  display: flex !important;
+  position: absolute !important;
+  right: 18px !important;
+  top: 5px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+/* Adjust the page when the header is collapsed */
+#main-content {
+  transition: padding-top .4s ease !important;
+}
+
+body.nav-is-collapsed #main-content {
+  padding-top: 65px !important;
+}
