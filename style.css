@@ -2358,3 +2358,84 @@ body.no-glow * {
     padding: 12px;
   }
 }
+/* =================================
+   COLLAPSIBLE TOP NAVIGATION
+   ================================= */
+
+.topbar {
+  position: relative;
+  transition: transform .35s ease;
+}
+
+.topbar-left,
+.top-nav-link,
+#all-apps-btn {
+  transition:
+    opacity .25s ease,
+    transform .35s ease;
+}
+
+.nav-collapse-toggle {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(40, 224, 160, .25);
+  border-radius: 8px;
+  background: rgba(40, 224, 160, .08);
+  color: #28e0a0;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+  z-index: 20;
+}
+
+.nav-collapse-toggle:hover {
+  background: rgba(40, 224, 160, .2);
+}
+
+/* COLLAPSED STATE */
+
+.topbar.nav-collapsed .topbar-left {
+  display: none;
+}
+
+.topbar.nav-collapsed .top-nav-link {
+  display: none;
+}
+
+.topbar.nav-collapsed #all-apps-btn {
+  display: none;
+}
+
+.topbar.nav-collapsed .top-nav {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.topbar.nav-collapsed .nav-collapse-toggle {
+  margin-left: 0;
+}
+
+/* Keep clock and online status visible */
+.topbar.nav-collapsed .top-right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Smoothly hide the remaining navigation */
+.topbar.nav-collapsed {
+  gap: 10px;
+}
+
+/* Respect smaller screens */
+@media (max-width: 560px) {
+  .nav-collapse-toggle {
+    width: 27px;
+    height: 27px;
+  }
+}
