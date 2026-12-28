@@ -2461,3 +2461,62 @@ body.nav-is-collapsed #main-content {
     gap: 10px;
   }
 }
+/* =========================================
+   ZER0GRAVITY — NAV COLLAPSE FIX
+   ========================================= */
+
+/* Smooth transitions */
+.topbar,
+.topbar .topbar-left,
+.topbar .top-nav,
+.topbar .top-nav-link,
+.topbar #all-apps-btn {
+  transition: all .4s ease !important;
+}
+
+/* Collapsed top bar */
+.topbar.nav-collapsed {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Hide logo */
+.topbar.nav-collapsed .topbar-left {
+  display: none !important;
+}
+
+/* Hide navigation links */
+.topbar.nav-collapsed .top-nav-link {
+  display: none !important;
+}
+
+/* Keep arrow visible */
+.topbar.nav-collapsed .top-nav {
+  display: flex !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+/* Hide Apps button */
+.topbar.nav-collapsed #all-apps-btn {
+  display: none !important;
+}
+
+/* Keep clock and online indicator visible */
+.topbar.nav-collapsed .top-right {
+  display: flex !important;
+  margin-left: auto !important;
+  align-items: center !important;
+}
+
+/* Keep arrow visible and clickable */
+.nav-collapse-toggle {
+  display: grid !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
