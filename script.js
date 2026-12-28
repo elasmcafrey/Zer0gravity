@@ -1107,33 +1107,33 @@ async function stopChatPresence() {
    ZER0CHAT — TOP SHORTCUTS
    ========================================= */
 
-on("chat-dms-toggle", "click", () => {
-  const panel = $("chat-dm-popover");
+let chatLastMainConversation = null;
+
+on("chat-dms-toggle", "click", async () => {
+  const layout = $("chat-layout");
   const button = $("chat-dms-toggle");
 
-  if (!panel || !button) return;
+  if (!layout || !button) return;
 
-  panel.hidden = !panel.hidden;
+  if (layout.classList.contains("dm-mode")) {
+    layout.classList.remove("dm-mode");
+    button.setAttribute("aria-expanded", "false");
 
-  button.setAttribute(
-    "aria-expanded",
-    String(!panel.hidden)
-  );
-});
+    if (chatLastMainConversation) {
+      await selectConversation(chatLastMainConversation);
+    }
 
-document.addEventListener("click", event => {
-  const wrapper = document.querySelector(".chat-dm-wrap");
-  const panel = $("chat-dm-popover");
-  const button = $("chat-dms-toggle");
-
-  if (
-    wrapper &&
-    panel &&
-    !wrapper.contains(event.target)
-  ) {
-    panel.hidden = true;
-    button?.setAttribute("aria-expanded", "false");
+    return;
   }
+
+  if (chatState.current?.kind !== "dm") {
+    chatLastMainConversation = chatState.current;
+  }
+
+  layout.classList.add("dm-mode");
+  button.setAttribute("aria-expanded", "true");
+
+  await refreshChatLists();
 });
 
 on("chat-streak-btn", "click", () => {
